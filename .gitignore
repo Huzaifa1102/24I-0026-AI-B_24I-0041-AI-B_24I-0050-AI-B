@@ -1,0 +1,5 @@
+__pycache__/
+*.pyc
+.venv/
+# Excel lock files created while a workbook is open
+~$*.xlsx
