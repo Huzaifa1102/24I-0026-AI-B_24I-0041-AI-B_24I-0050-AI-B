@@ -1,0 +1,171 @@
+LIFELINE validator - Iteration 1 rules V1 to V8
+
+Checking cases.xlsx
+  21-00  PASS
+  21-01  PASS
+  21-02  PASS
+  21-03  PASS
+  21-04  PASS
+  21-05  PASS
+  21-06  PASS
+  21-07  PASS
+  21-08  PASS
+  21-09  PASS
+  21-10  PASS
+  21-11  PASS
+  21-12  PASS
+  21-13  PASS
+  21-14  PASS
+  21-15  PASS
+  21-16  PASS
+  21-17  PASS
+  21-18  PASS
+  21-19  PASS
+  21-20  PASS
+  21-21  PASS
+  21-22  PASS
+  21-23  PASS
+  21-24  PASS
+  21-25  PASS
+  21-26  PASS
+  21-27  PASS
+  21-28  PASS
+  21-29  PASS
+  21-30  PASS
+  21-31  PASS
+  21-32  PASS
+  21-33  PASS
+  21-34  PASS
+  21-35  PASS
+  21-36  PASS
+  21-37  PASS
+  21-38  PASS
+  21-39  PASS
+  21-40  PASS
+  21-41  PASS
+  21-42  PASS
+  21-43  PASS
+  21-44  PASS
+  21-45  PASS
+  21-46  PASS
+  21-47  PASS
+  21-48  PASS
+  21-49  PASS
+  Workbook rules (sheets, case list, variety rules): PASS
+  RESULT: ACCEPTED (50 of 50 cases PASS)
+
+Checking validator/tests/broken_21-02_1_roads_header.xlsx
+  21-02  PASS
+  Sheet layout and format: FAIL
+        [V1] roads: header is ['case_id', 'road_no', 'u', 'v', 'mins', 'cable'], expected ['case_id', 'road_no', 'u', 'v', 'minutes', 'cable']
+  RESULT: REJECTED (1 of 1 cases PASS)
+
+Checking validator/tests/broken_21-02_2_crate_too_heavy.xlsx
+  21-02  FAIL
+        [V2] crates: crate 1 has cat 2, weight 25, value 41, expiry 735, serial 95928621
+        [V5] claims: cargo_opt 542 but the best load is 501
+  Sheet layout and format: PASS
+  RESULT: REJECTED (0 of 1 cases PASS)
+
+Checking validator/tests/broken_21-02_3_wave_missing_road.xlsx
+  21-02  FAIL
+        [V3] waves: wave 0 closes road 20, which does not exist
+  Sheet layout and format: PASS
+  RESULT: REJECTED (0 of 1 cases PASS)
+
+Checking validator/tests/broken_21-02_4_isolated_location.xlsx
+  21-02  FAIL
+        [V3] waves: wave_no must run 0, 1, ...
+        [V4] network: 1 of 8 locations cannot be reached from the HQ before any closure
+        [V7] scenario 3: 2 waves, needs at least 3
+  Sheet layout and format: PASS
+  RESULT: REJECTED (0 of 1 cases PASS)
+
+Checking validator/tests/broken_21-02_5_wrong_pattern_count.xlsx
+  21-02  FAIL
+        [V5] radio_patterns: pattern 0 has count 2, but it occurs 1 times
+  Sheet layout and format: PASS
+  RESULT: REJECTED (0 of 1 cases PASS)
+
+Checking validator/tests/broken_21-02_6_wrong_cargo_claim.xlsx
+  21-02  FAIL
+        [V5] claims: cargo_opt 543 but the best load is 542
+  Sheet layout and format: PASS
+  RESULT: REJECTED (0 of 1 cases PASS)
+
+Checking validator/tests/broken_21-02_7_wrong_tour_length.xlsx
+  21-02  FAIL
+        [V6] cases: tour_length 2559, but the planted tour is 2558 long
+  Sheet layout and format: PASS
+  RESULT: REJECTED (0 of 1 cases PASS)
+
+Checking validator/tests/broken_21-02_8_too_few_shelters.xlsx
+  21-02  FAIL
+        [V7] Coastal Cyclone: fewer than 25% of locations are shelters
+  Sheet layout and format: PASS
+  RESULT: REJECTED (0 of 1 cases PASS)
+
+Checking validator/tests/broken_21-47_1_duplicate_crate_id.xlsx
+  21-47  FAIL
+        [V3] crates: crate_id must run 1, 2, ..., n
+  Sheet layout and format: PASS
+  RESULT: REJECTED (0 of 1 cases PASS)
+
+Checking validator/tests/broken_21-47_2_tick_goes_down.xlsx
+  21-47  FAIL
+        [V2] incidents: tick goes down from 1370 (alarm 2127) to 1369 (alarm 2128)
+  Sheet layout and format: PASS
+  RESULT: REJECTED (0 of 1 cases PASS)
+
+Checking validator/tests/broken_21-47_3_edit_bound_too_small.xlsx
+  21-47  FAIL
+        [V5] cases: edit_bound 0, but the edit distance is 14 (allowed 14 to 1910)
+  Sheet layout and format: PASS
+  RESULT: REJECTED (0 of 1 cases PASS)
+
+Checking validator/tests/broken_21-47_4_assignment_breaks_rule.xlsx
+  21-47  FAIL
+        [V6] safety_planted: rule 0 ([-12, 4, 9]) is not satisfied by the planted assignment
+  Sheet layout and format: PASS
+  RESULT: REJECTED (0 of 1 cases PASS)
+
+Checking validator/tests/broken_21-47_5_cover_misses_edge.xlsx
+  21-47  FAIL
+        [V6] sensor_cover: edge 0-12 is not touched by the cover
+  Sheet layout and format: PASS
+  RESULT: REJECTED (0 of 1 cases PASS)
+
+Checking validator/tests/broken_21-47_6_trap_no_longer_hostile.xlsx
+  21-47  FAIL
+        [V8] trap 47: the ratio greedy reaches 198 of the best 198, more than 60%
+  Sheet layout and format: PASS
+  RESULT: REJECTED (0 of 1 cases PASS)
+
+Checking validator/tests/valid_21-02.xlsx
+  21-02  PASS
+  Sheet layout and format: PASS
+  RESULT: ACCEPTED (1 of 1 cases PASS)
+
+Checking validator/tests/valid_21-47.xlsx
+  21-47  PASS
+  Sheet layout and format: PASS
+  RESULT: ACCEPTED (1 of 1 cases PASS)
+
+Test copies:
+  broken_21-02_1_roads_header.xlsx                     REJECTED  (expected REJECTED)  OK
+  broken_21-02_2_crate_too_heavy.xlsx                  REJECTED  (expected REJECTED)  OK
+  broken_21-02_3_wave_missing_road.xlsx                REJECTED  (expected REJECTED)  OK
+  broken_21-02_4_isolated_location.xlsx                REJECTED  (expected REJECTED)  OK
+  broken_21-02_5_wrong_pattern_count.xlsx              REJECTED  (expected REJECTED)  OK
+  broken_21-02_6_wrong_cargo_claim.xlsx                REJECTED  (expected REJECTED)  OK
+  broken_21-02_7_wrong_tour_length.xlsx                REJECTED  (expected REJECTED)  OK
+  broken_21-02_8_too_few_shelters.xlsx                 REJECTED  (expected REJECTED)  OK
+  broken_21-47_1_duplicate_crate_id.xlsx               REJECTED  (expected REJECTED)  OK
+  broken_21-47_2_tick_goes_down.xlsx                   REJECTED  (expected REJECTED)  OK
+  broken_21-47_3_edit_bound_too_small.xlsx             REJECTED  (expected REJECTED)  OK
+  broken_21-47_4_assignment_breaks_rule.xlsx           REJECTED  (expected REJECTED)  OK
+  broken_21-47_5_cover_misses_edge.xlsx                REJECTED  (expected REJECTED)  OK
+  broken_21-47_6_trap_no_longer_hostile.xlsx           REJECTED  (expected REJECTED)  OK
+  valid_21-02.xlsx                                     ACCEPTED  (expected ACCEPTED)  OK
+  valid_21-47.xlsx                                     ACCEPTED  (expected ACCEPTED)  OK
+  Broken copies rejected: 14 of 14
