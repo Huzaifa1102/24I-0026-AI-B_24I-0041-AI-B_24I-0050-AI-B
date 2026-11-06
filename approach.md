@@ -23,3 +23,21 @@ All randomness comes from a stream seeded with the group seed, the case number a
 - **Pattern counts.** Counted on the final log, overlaps included. Patterns of length 2 to 12 are cut from the log, so they occur; lengths 20 and 40 are cut with one symbol changed, and we redraw until at least one pattern does not occur.
 - **Claims (tier S).** Exhaustive search: every load that fits, every compatible window chain, every way to cut the drum, every site order, and node sets from smallest upwards. The validator recomputes them with different methods (knapsack and rod-cutting tables, earliest-finish greedy, weighted interval DP, Held-Karp, branching on edges), so the two programs check each other.
 - **Variety rules 1 and 2.** Even tier-S cases redraw crates until the ratio greedy loses; odd tier-S cases redraw the map until a cheaper non-fewest route exists. We measure 13 tier-S cases for each rule (5 are needed).
+
+## 3. The traps
+
+All four are checked by V8; the general rules still apply to them through V1 to V6.
+
+- **Case 46, dock order (2,040 crates).** Value, expiry and serial are sorted upwards and weight downwards, so value per kg also rises: all five fields are monotone. Hostile because a sort meets input that is already sorted, or reversed for the ratio order, which is the worst case for naive pivots.
+- **Case 47, best-looking crate (19 crates, capacity 40).** One 1 kg crate has the best ratio. Greedy takes it and one 20 kg crate, and the 19 kg left fit nothing, while the optimum is two 20 kg crates. Greedy gets 110 of 198 (55.6%).
+- **Case 48, shortest looks cheapest (2,443 locations).** A backbone of 520 to 700 locations gives a longest distance of at least 706 roads. A hospital is reached by 3 slow, dangerous roads or by 9 fast, safe ones, so every fewest-roads route costs 10.9 times the cheapest. Hostile to using BFS as a cost estimate, and the depth threatens recursive exploration.
+- **Case 49, near miss (75,473 symbols).** A jammed carrier repeats one symbol for 95.2% of the log. All six patterns are that symbol repeated, then one other symbol, so a naive matcher compares nearly the whole pattern at almost every position. Counts are 14, 29, 29, 15, 14 and 0.
+
+## 4. What will be hard
+
+- **Delta Flood.** Routing: with 45% to 60% of locations penalised, the cheapest route can differ from the direct one. Loading: water is heavy (8 to 20 kg), so the crates that matter most fill the truck fastest.
+- **Mountain Earthquake.** Choosing an alarm: bursts put many priority 8 to 10 alarms in a few ticks, so ties are decided by tick and id. Routing: with at most 1.3 roads per location, one closure can leave no alternative.
+- **Coastal Cyclone.** Staffing windows: heavy overlap means each choice blocks many others, and the most windows and the most value can differ. Comparing reports: noise makes phrases and reports differ in scattered symbols.
+- **Urban Flash Flood.** Choosing an alarm: arrivals beat the one release per tick, and on tier L the waiting queue peaks above 1,100 alarms. Routing: with 1 to 15 minute roads, a penalty of up to 6 can decide the route, so fewest roads is a poor guide.
+- **Landslide Corridor.** Routing: after the waves, a target may have no route at all, and the trip must be skipped rather than given a wrong answer. Laying cable: closures split the network, so only the reachable part can be linked.
+- **Outbreak Camp.** Loading: medicine is light and valuable but water is heavy, so the two needed categories compete for capacity. Searching the log: beacon repeats create many partial matches and a very skewed symbol distribution.
