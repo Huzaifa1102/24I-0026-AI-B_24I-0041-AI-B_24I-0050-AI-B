@@ -10,3 +10,16 @@ Every size is drawn uniformly from its tier range and every capacity is 25% to 5
 - **Urban Flash Flood.** "Many alternative routes": grid with diagonals, degree 3.7 to 5.0, short blocks of 1 to 15 minutes. "Calls arrive faster than anyone can answer them": 1.55 to 1.75 alarms per tick. "Rare equipment is available": 12% to 20% rare crates.
 - **Landslide Corridor.** "A single mountain highway": 60% of locations lie on one path with the HQ at its end, villages hang off it, a few short loops are added, and no location has more than 4 roads. "A collapse cuts off whole communities": one wave always closes a road whose loss cuts off a target.
 - **Outbreak Camp.** "Medicine and water count": 60% to 75% of crates. "Supplies spoil": 55% to 70% of crates expire by hour 300. "Radio beacons repeat the same messages": most of the log is repeats of SOS_, so S passes 25% of the log.
+
+## 2. Planted objects and claims
+
+All randomness comes from a stream seeded with the group seed, the case number and the module name, so one module never shifts another.
+
+- **Tour.** The nearest-neighbour tour from site 0, improved by 2-opt. It is a permutation by construction, and 2-opt only accepts shorter tours, so on tiers L and X it is never longer than nearest neighbour. tour_length is computed from the final order.
+- **Cover.** k nodes are chosen first, and every edge is created with at least one end among them, so the cover touches every edge. Each other node gets one edge into the cover.
+- **Safety.** A random assignment is drawn first, and a random rule is kept only if that assignment satisfies it. Variety rule 3 comes from three ratio bands used in turn over the 26 cases of tiers M and L, giving 9, 9 and 8 cases.
+- **Rations.** A random subset is marked planted, and rations_target is defined as its sum.
+- **edit_bound.** report_b is report_a after k random edits, and edit_bound = k. Each edit changes the distance by at most 1, so k is never below the true distance.
+- **Pattern counts.** Counted on the final log, overlaps included. Patterns of length 2 to 12 are cut from the log, so they occur; lengths 20 and 40 are cut with one symbol changed, and we redraw until at least one pattern does not occur.
+- **Claims (tier S).** Exhaustive search: every load that fits, every compatible window chain, every way to cut the drum, every site order, and node sets from smallest upwards. The validator recomputes them with different methods (knapsack and rod-cutting tables, earliest-finish greedy, weighted interval DP, Held-Karp, branching on edges), so the two programs check each other.
+- **Variety rules 1 and 2.** Even tier-S cases redraw crates until the ratio greedy loses; odd tier-S cases redraw the map until a cheaper non-fewest route exists. We measure 13 tier-S cases for each rule (5 are needed).
