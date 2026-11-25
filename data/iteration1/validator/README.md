@@ -5,7 +5,7 @@ prints PASS or the broken rules for every case. Every count, claim, length and
 planted object is recomputed from the rows; no stored field is trusted, and no
 code is shared with the generator.
 
-From the repository root:
+From `data/iteration1/`:
 
 ```
 python validator/validate.py cases.xlsx --tests validator/tests --out validation_report.txt

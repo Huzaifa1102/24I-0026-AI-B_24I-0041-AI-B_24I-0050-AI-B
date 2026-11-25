@@ -4,7 +4,7 @@ Writes `cases.xlsx` (50 cases, 20 sheets) from our group seed, 21.
 
 ## Reproduce the file
 
-From the repository root:
+From `data/iteration1/`:
 
 ```
 python generator/generate.py --seed 21 --out cases.xlsx

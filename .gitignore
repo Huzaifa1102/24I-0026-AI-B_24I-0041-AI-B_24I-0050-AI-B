@@ -3,3 +3,5 @@ __pycache__/
 .venv/
 # Excel lock files created while a workbook is open
 ~$*.xlsx
+# The master dataset is downloaded from Kaggle, not committed (see data/README.md)
+data/master/
