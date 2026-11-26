@@ -9,7 +9,9 @@ import hashlib
 import os
 
 MASTER_VERSION = "master_release_v1"
-DEFAULT_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "data", "master")
+# data/master in the repository, unless the LIFELINE_DATA environment variable names another folder
+DEFAULT_DIR = os.environ.get("LIFELINE_DATA") or os.path.join(
+    os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "data", "master")
 GROUP_SEED = 21
 
 # Table -> its columns after case_id (the master adds group_no, orig_case_id).
@@ -134,7 +136,9 @@ def verify(data_dir=DEFAULT_DIR):
     listing = os.path.join(data_dir, "CHECKSUMS.txt")
     if not os.path.exists(listing):
         return [f"{listing} not found"]
-    for line in open(listing, encoding="utf-8"):
+    with open(listing, encoding="utf-8") as f:
+        lines = f.read().splitlines()
+    for line in lines:
         if not line.strip():
             continue
         expected, name = line.split()
