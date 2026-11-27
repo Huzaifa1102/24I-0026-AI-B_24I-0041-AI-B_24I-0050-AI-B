@@ -36,3 +36,51 @@ results.
   linear. Random minutes (1 to 60) and penalties mean the route with the
   fewest roads rarely happens to be the cheapest.
 - **After the run:** (to be filled in after the run)
+
+---
+
+## P-A1: Module A on pooled crates (Abuzar Ali)
+
+- **Date and time:** 2026-11-28 00:40 (PKT), committed before the run.
+- **Experiment:** `python -m src.exp_a`. DP knapsack against the ratio greedy
+  on the first n crates of the pool of our tier-M sample, n = 125 to 2,000,
+  capacity W = 30% of the pooled weight (so W grows with n).
+- **Expected winner:** the greedy is much faster; the DP always reaches the
+  best value, the greedy only nearly.
+- **Numerical prediction:**
+  - Log-log slope of the DP's time: **2.0 +- 0.2**. Greedy: **1.1 +- 0.15**.
+  - DP at n = 2,000: about 12.6 million table cells and about **1.0 s, within
+    +-50%**; the greedy below 0.05 s.
+  - The greedy reaches **at least 98%** of the DP value at every size.
+- **Reasoning:** the DP fills n x W cells and W is proportional to n here, so
+  time grows like n^2. Mean crate weight is about 10.5 kg, so W is about
+  6,300 at n = 2,000. The Day-1 check of case 21-46 filled 17.5 million cells
+  in 1.3 s (about 75 ns per cell). The greedy is a merge sort, n log n. With
+  hundreds of small crates the unused capacity left by the greedy is a tiny
+  part of W, so it loses little; it only fails badly on traps such as case 47.
+- **After the run:** (to be filled in after the run)
+
+---
+
+## P-C1: Module C on pooled windows (Abuzar Ali)
+
+- **Date and time:** 2026-11-28 00:40 (PKT), committed before the run.
+- **Experiment:** `python -m src.exp_c`. Earliest finish (most windows) and
+  the weighted interval DP (most value) against value first, on the first n
+  windows of the pool of our tier-M sample, n = 500 to 8,000.
+- **Expected winner:** earliest finish and the DP, both far faster than value
+  first; the DP reaches the most value.
+- **Numerical prediction:**
+  - Slope of earliest finish and of the DP: **1.1 +- 0.15**. Value first:
+    **1.8 +- 0.25**.
+  - At n = 8,000: the DP about **0.1 s within a factor of 2**; value first
+    between **1 and 6 s**.
+  - Value first reaches **60% to 85%** of the DP value.
+- **Reasoning:** both primary methods are a merge sort plus a linear pass
+  (with a binary search per window for the DP), so n log n. Value first
+  checks every candidate against the windows already kept, and the number
+  kept grows with the pool (one day per case), so its checks grow like n^2,
+  a little less because a check stops at the first overlap. Taking the most
+  valuable window first blocks the cheaper windows that overlap it, which the
+  DP can combine for more value.
+- **After the run:** (to be filled in after the run)
