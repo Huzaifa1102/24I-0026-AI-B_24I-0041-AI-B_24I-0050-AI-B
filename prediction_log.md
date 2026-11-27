@@ -84,3 +84,28 @@ results.
   valuable window first blocks the cheaper windows that overlap it, which the
   DP can combine for more value.
 - **After the run:** (to be filled in after the run)
+
+---
+
+## P-D1: Module D on pooled alarms (Huzaifa Mudassar)
+
+- **Date and time:** 2026-11-28 02:42 (PKT), committed before the run.
+- **Experiment:** `python -m src.exp_d`. The binary heap against the sorted
+  list on the first m alarms of the pool of our tier-L sample (ticks continue
+  after each case), m = 1,000 to 16,000.
+- **Expected winner:** the heap, at every size of this experiment.
+- **Numerical prediction:**
+  - Log-log slope of the heap's time: **1.1 +- 0.15**. Sorted list:
+    **1.8 +- 0.3**.
+  - Heap at m = 16,000: about **0.15 s within a factor of 2**; the sorted list
+    **10 to 50 times slower** there.
+  - The smoke check (m at most 800) already showed the list faster below
+    about 600 alarms; we predict no crossover in the real sizes (m from 1,000).
+- **Reasoning:** alarms arrive at 1.2 to 1.8 per tick and one leaves per tick,
+  so the waiting queue grows in proportion to m (and carries over from one
+  pooled case to the next). The heap pays O(log q) per push and pop, so time
+  grows like m log m. The sorted list scans and shifts a part of the queue at
+  every arrival, O(q) each, so time grows like m^2. For small queues the list
+  is faster because its work is a few cheap list operations, while the heap
+  compares tuples at every level.
+- **After the run:** (to be filled in after the run)
