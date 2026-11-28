@@ -171,7 +171,34 @@ below, switch to Bellman-Ford.
 
 <!-- RECOMMENDATION A AND C: added by Abuzar Ali -->
 
-<!-- RECOMMENDATION D AND FAILURE MODES: added by Huzaifa Mudassar -->
+**Module D, emergency queue: ship the binary heap.** Evidence: in D1 it
+releases 16,000 alarms in 0.18 s and grows like m log m (slope 1.03), while the
+sorted list takes 2.30 s and grows like m^2 (slope 1.82); both give the same
+order, checked against a brute-force scan (`tests/test_emergency.py`). The
+reason is the backlog: alarms arrive at 1.2 to 1.8 per tick and only one is
+answered, so the queue reaches about a third of all alarms (5,117 of 16,000).
+Assumption: an alarm's priority never changes while it waits, and the queue is
+long. It would be wrong if arrivals fell below one per tick: the queue stays
+short and the plain list is as fast (it beat the heap on the small tier-S case
+of the campaign, 1,331 operations against 3,410). It would also be wrong if
+priorities could change while waiting: then an indexed heap with a
+decrease-key operation is needed. Measure the longest queue each day; below
+about a thousand waiting alarms the choice does not matter.
+
+**Three failure modes of the whole engine, most worrying first:**
+
+1. **The alarm backlog.** In every tier-M and tier-L case alarms arrive faster
+   than one per tick, so waits grow without limit (mean wait 678 ticks on
+   21-48). The queue only decides the order; no algorithm here can shorten the
+   wait. Watch: the longest queue and the mean wait per day.
+2. **Destinations cut off by the floods.** After the waves close, many targets
+   cannot be reached: the tier-L case 1-40 and the trap case 1-46 made one
+   trip in seven days, and 17 of 35 trips were skipped over our five cases. The
+   engine reports it correctly but cannot help. Watch: the number of reachable
+   locations each day.
+3. **The cost of the knapsack table.** It grows with n x W; a day with
+   thousands of crates and a capacity in the tens of thousands takes seconds
+   and grows quickly with finer weights. Watch: n x W before loading.
 
 ## Known limitations
 
