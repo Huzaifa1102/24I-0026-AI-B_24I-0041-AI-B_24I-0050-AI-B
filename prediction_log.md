@@ -127,4 +127,19 @@ results.
   every arrival, O(q) each, so time grows like m^2. For small queues the list
   is faster because its work is a few cheap list operations, while the heap
   compares tuples at every level.
-- **After the run:** (to be filled in after the run)
+- **After the run** (2026-11-28 13:23, `results/results.csv`, fits in `results/fits.csv`):
+  - Heap: slope **1.03** (95% CI 0.77 to 1.30, R^2 0.981), inside 1.1 +- 0.15
+    but with a wide interval: the small sizes are noisy (IQR 6.3 ms on a 15 ms
+    run at m = 2,000). **0.178 s** at m = 16,000, inside the band. Right.
+  - Sorted list: slope **1.82** (1.70 to 1.95), inside 1.8 +- 0.3, and **12.9
+    times** slower than the heap at m = 16,000, inside 10 to 50. Right.
+  - No crossover in the real sizes: at m = 1,000 the heap (11.6 ms) beat the
+    list (14.3 ms), but only by 19%, so the crossover is just below 1,000, as
+    the smoke check suggested. Right, narrowly.
+  - The queue did grow with m: the longest queue went from 365 at m = 1,000 to
+    5,117 at 16,000 (about 0.32 m), which is the reason for the list's m^2.
+  - Not predicted: the list made 18 times more operations than the heap at
+    m = 16,000 but was only 12.9 times slower, because its shifts run inside
+    list.insert in C, much cheaper per move than a heap step in Python. Memory
+    was the same for both (1.5 MB): the peak is the list of releases, not the
+    queue.
