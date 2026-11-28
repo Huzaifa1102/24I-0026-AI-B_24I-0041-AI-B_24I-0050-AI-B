@@ -169,7 +169,28 @@ reward for passing a depot: then Dijkstra can settle a location too early.
 Measure the smallest step cost after each day's changes; if it is ever 0 or
 below, switch to Bellman-Ford.
 
-<!-- RECOMMENDATION A AND C: added by Abuzar Ali -->
+**Module A, relief inventory: ship the DP knapsack.** Evidence: in A1 it is
+optimal at every size and takes 0.92 s for 2,000 crates and a capacity of
+5,923 (slope 1.96, as n x W predicts); it matches `cargo_opt` on all 1,429
+tier-S master cases; the ratio greedy gets only 55.6% on trap 47. On ordinary
+data the greedy came within 0.06% (A1), so it is a fair fallback when time is
+short and no trap is suspected. Assumption: weights are whole kilograms and
+n x W cells fit in time and memory (about 78 ns and one byte per cell). It
+would be wrong if weights were measured finely (grams) or the capacity grew to
+hundreds of thousands: the table would need seconds to minutes and gigabytes.
+Measure n x W before loading; above about 10^8 cells (8 s, 100 MB) use the
+greedy with a bound, or branch and bound.
+
+**Module C, rescue scheduling: ship earliest finish for the most windows and
+the weighted interval DP for the most value.** Evidence: in C1 the DP takes
+0.12 s for 8,000 windows (slope 1.15) and matches `window_value_opt` on all
+tier-S master cases (earliest finish matches `window_count_opt`); value first
+reaches only 74.6% to 86.5% of the best value. Assumption: one rescue team, and
+two windows conflict only by overlapping in time. It would be wrong if several
+teams worked in parallel or travel time separated windows: then compatibility
+depends on more than start and finish and the DP's order breaks. Measure the
+number of teams and the gap needed between windows; if either is above one
+team or zero minutes, the problem has changed.
 
 **Module D, emergency queue: ship the binary heap.** Evidence: in D1 it
 releases 16,000 alarms in 0.18 s and grows like m log m (slope 1.03), while the
