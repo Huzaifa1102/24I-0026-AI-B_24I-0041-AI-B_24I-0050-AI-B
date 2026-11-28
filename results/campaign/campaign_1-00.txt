@@ -1,0 +1,80 @@
+Campaign on case 1-00 (tier S, scenario 1)
+
+Day 1: Normal  ->  destination 10, 0 roads closed, 11 locations reachable
+  B route      cost 140 (round trip), 2 roads out; baseline fewest-roads cost 140
+  A load       value 558 with 8 crates; baseline ratio greedy 530
+  C windows    11 available: most 5 windows; best value 345 (5 windows); baseline value-first 304
+  D alarms     34 released, last at tick 33, mean wait 5.2, max wait 27; heap 480 ops vs sorted list 181
+  check        PASS  route uses only open roads and its cost adds up
+  check        PASS  load is within the capacity
+  check        PASS  staffed windows are available and pairwise compatible
+  check        PASS  one alarm per tick, each after its arrival, each once
+  check        PASS  release order equals the sorted-list baseline
+
+Day 2: Storm  ->  destination 6, 3 roads closed, 10 locations reachable
+  B route      cost 446 (round trip), 3 roads out; baseline fewest-roads cost 446
+  A load       value 699 with 8 crates; baseline ratio greedy 671
+  C windows    10 available: most 5 windows; best value 345 (5 windows); baseline value-first 304
+  D alarms     35 released, last at tick 34, mean wait 6.1, max wait 28; heap 505 ops vs sorted list 213
+  check        PASS  route uses only open roads and its cost adds up
+  check        PASS  load is within the capacity
+  check        PASS  staffed windows are available and pairwise compatible
+  check        PASS  one alarm per tick, each after its arrival, each once
+  check        PASS  release order equals the sorted-list baseline
+
+Day 3: Food shortage  ->  destination 1, 1 roads closed, 11 locations reachable
+  B route      cost 84 (round trip), 1 roads out; baseline fewest-roads cost 84
+  A load       value 802 with 7 crates; baseline ratio greedy 780
+  C windows    10 available: most 4 windows; best value 202 (3 windows); baseline value-first 202
+  D alarms     34 released, last at tick 33, mean wait 5.2, max wait 27; heap 480 ops vs sorted list 181
+  check        PASS  route uses only open roads and its cost adds up
+  check        PASS  load is within the capacity
+  check        PASS  staffed windows are available and pairwise compatible
+  check        PASS  one alarm per tick, each after its arrival, each once
+  check        PASS  release order equals the sorted-list baseline
+
+Day 4: Dangerous area  ->  destination 10, 2 roads closed, 11 locations reachable
+  B route      cost 146 (round trip), 2 roads out; baseline fewest-roads cost 146
+  A load       value 558 with 8 crates; baseline ratio greedy 530
+  C windows    10 available: most 4 windows; best value 270 (4 windows); baseline value-first 270
+  D alarms     34 released, last at tick 33, mean wait 5.2, max wait 27; heap 480 ops vs sorted list 181
+  check        PASS  route uses only open roads and its cost adds up
+  check        PASS  load is within the capacity
+  check        PASS  staffed windows are available and pairwise compatible
+  check        PASS  one alarm per tick, each after its arrival, each once
+  check        PASS  release order equals the sorted-list baseline
+
+Day 5: Medical emergency  ->  destination 6, 1 roads closed, 11 locations reachable
+  B route      cost 252 (round trip), 4 roads out; baseline fewest-roads cost 270
+  A load       value 736 with 8 crates; baseline ratio greedy 708
+  C windows    11 available: most 4 windows; best value 306 (4 windows); baseline value-first 265
+  D alarms     35 released, last at tick 34, mean wait 6.1, max wait 28; heap 505 ops vs sorted list 213
+  check        PASS  route uses only open roads and its cost adds up
+  check        PASS  load is within the capacity
+  check        PASS  staffed windows are available and pairwise compatible
+  check        PASS  one alarm per tick, each after its arrival, each once
+  check        PASS  release order equals the sorted-list baseline
+
+Day 6: Flood  ->  destination 1, 8 roads closed, 2 locations reachable
+  B route      cost 84 (round trip), 1 roads out; baseline fewest-roads cost 84
+  A load       value 558 with 8 crates; baseline ratio greedy 530
+  C windows    11 available: most 5 windows; best value 345 (5 windows); baseline value-first 304
+  D alarms     34 released, last at tick 33, mean wait 5.2, max wait 27; heap 480 ops vs sorted list 181
+  check        PASS  route uses only open roads and its cost adds up
+  check        PASS  load is within the capacity
+  check        PASS  staffed windows are available and pairwise compatible
+  check        PASS  one alarm per tick, each after its arrival, each once
+  check        PASS  release order equals the sorted-list baseline
+
+Day 7: Evacuation  ->  destination 10, 8 roads closed, 2 locations reachable
+  B route      destination unreachable: trip skipped, no loading
+  C windows    10 available: most 5 windows; best value 345 (5 windows); baseline value-first 304
+  D alarms     34 released, last at tick 33, mean wait 5.2, max wait 27; heap 480 ops vs sorted list 181
+  check        PASS  staffed windows are available and pairwise compatible
+  check        PASS  one alarm per tick, each after its arrival, each once
+  check        PASS  release order equals the sorted-list baseline
+
+Week, primary against baseline:
+  trips made 6 of 7; route cost 1152 vs 1170 (fewest roads); load value 3911 vs 3749 (ratio greedy)
+  window value 2158 vs 1953 (value first); queue operations 3410 vs 1331 (sorted list)
+  all constraint checks passed: True

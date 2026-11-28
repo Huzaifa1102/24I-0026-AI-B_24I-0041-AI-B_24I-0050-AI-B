@@ -1,0 +1,65 @@
+Campaign on case 1-40 (tier L, scenario 5)
+
+Day 1: Normal  ->  destination 378, 0 roads closed, 710 locations reachable
+  B route      cost 15374 (round trip), 243 roads out; baseline fewest-roads cost 15416
+  A load       value 44468 with 656 crates; baseline ratio greedy 44463
+  C windows    2048 available: most 48 windows; best value 3267 (43 windows); baseline value-first 2114
+  D alarms     3593 released, last at tick 3592, mean wait 665.5, max wait 3226; heap 175088 ops vs sorted list 1128420
+  check        PASS  route uses only open roads and its cost adds up
+  check        PASS  load is within the capacity
+  check        PASS  staffed windows are available and pairwise compatible
+  check        PASS  one alarm per tick, each after its arrival, each once
+  check        PASS  release order equals the sorted-list baseline
+
+Day 2: Storm  ->  destination 108, 115 roads closed, 7 locations reachable
+  B route      destination unreachable: trip skipped, no loading
+  C windows    2048 available: most 51 windows; best value 3380 (45 windows); baseline value-first 2391
+  D alarms     3594 released, last at tick 3593, mean wait 666.3, max wait 3227; heap 175235 ops vs sorted list 1130687
+  check        PASS  staffed windows are available and pairwise compatible
+  check        PASS  one alarm per tick, each after its arrival, each once
+  check        PASS  release order equals the sorted-list baseline
+
+Day 3: Food shortage  ->  destination 580, 128 roads closed, 2 locations reachable
+  B route      destination unreachable: trip skipped, no loading
+  C windows    2048 available: most 51 windows; best value 3430 (45 windows); baseline value-first 1981
+  D alarms     3593 released, last at tick 3592, mean wait 665.5, max wait 3226; heap 175088 ops vs sorted list 1128420
+  check        PASS  staffed windows are available and pairwise compatible
+  check        PASS  one alarm per tick, each after its arrival, each once
+  check        PASS  release order equals the sorted-list baseline
+
+Day 4: Dangerous area  ->  destination 378, 114 roads closed, 22 locations reachable
+  B route      destination unreachable: trip skipped, no loading
+  C windows    2048 available: most 52 windows; best value 3611 (48 windows); baseline value-first 1934
+  D alarms     3593 released, last at tick 3592, mean wait 665.5, max wait 3226; heap 175088 ops vs sorted list 1128420
+  check        PASS  staffed windows are available and pairwise compatible
+  check        PASS  one alarm per tick, each after its arrival, each once
+  check        PASS  release order equals the sorted-list baseline
+
+Day 5: Medical emergency  ->  destination 108, 48 roads closed, 27 locations reachable
+  B route      destination unreachable: trip skipped, no loading
+  C windows    2048 available: most 53 windows; best value 3595 (48 windows); baseline value-first 2434
+  D alarms     3594 released, last at tick 3593, mean wait 666.3, max wait 3227; heap 175235 ops vs sorted list 1130687
+  check        PASS  staffed windows are available and pairwise compatible
+  check        PASS  one alarm per tick, each after its arrival, each once
+  check        PASS  release order equals the sorted-list baseline
+
+Day 6: Flood  ->  destination 580, 405 roads closed, 2 locations reachable
+  B route      destination unreachable: trip skipped, no loading
+  C windows    2048 available: most 48 windows; best value 3267 (43 windows); baseline value-first 2114
+  D alarms     3593 released, last at tick 3592, mean wait 665.5, max wait 3226; heap 175088 ops vs sorted list 1128420
+  check        PASS  staffed windows are available and pairwise compatible
+  check        PASS  one alarm per tick, each after its arrival, each once
+  check        PASS  release order equals the sorted-list baseline
+
+Day 7: Evacuation  ->  destination 378, 405 roads closed, 2 locations reachable
+  B route      destination unreachable: trip skipped, no loading
+  C windows    2048 available: most 51 windows; best value 3380 (45 windows); baseline value-first 2391
+  D alarms     3593 released, last at tick 3592, mean wait 665.5, max wait 3226; heap 175088 ops vs sorted list 1128420
+  check        PASS  staffed windows are available and pairwise compatible
+  check        PASS  one alarm per tick, each after its arrival, each once
+  check        PASS  release order equals the sorted-list baseline
+
+Week, primary against baseline:
+  trips made 1 of 7; route cost 15374 vs 15416 (fewest roads); load value 44468 vs 44463 (ratio greedy)
+  window value 23930 vs 15359 (value first); queue operations 1225910 vs 7903474 (sorted list)
+  all constraint checks passed: True
