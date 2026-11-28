@@ -35,7 +35,26 @@ results.
   to a slope of 1. BFS touches every road twice and nothing else, so it is
   linear. Random minutes (1 to 60) and penalties mean the route with the
   fewest roads rarely happens to be the cheapest.
-- **After the run:** (to be filled in after the run)
+- **After the run** (2026-11-28 13:12, `results/results.csv`, fits in `results/fits.csv`):
+  - Dijkstra: slope **1.165** (95% CI 1.10 to 1.23, R^2 0.999) and **0.209 s** at
+    V = 16,000. Both inside the prediction, the slope at its upper edge. Right.
+  - BFS: slope **1.136** (1.07 to 1.20), above the predicted 1.00 +- 0.10.
+    Wrong: the time per road examined rose from 0.24 us at V = 1,000 to 0.33 us
+    at 16,000. A BFS step is so cheap that growing the parent and queue lists
+    and memory effects on larger lists become visible in the slope.
+  - BFS was **8 to 10 times** faster than Dijkstra, not 3 to 6. Wrong: every
+    Dijkstra step pays a push or pop on our Python heap (tuple comparisons and
+    method calls), which costs about ten BFS steps.
+  - Route quality: on the synthetic maps the fewest-roads route cost **1.00 to
+    1.25 times** the cheapest (equal in 2 of 5 maps), not at least 1.2 every
+    time. Wrong: the maps are a random tree plus V random roads, so the last
+    location is only a few roads away and the fewest-roads route is often cheap
+    too. On B2 the ratio was 1.00 to 1.17. The large gaps appear on maps built
+    to separate the two: 10.9 times on trap 48, and 374 against 32 on Day 4 of
+    the campaign on case 21-48.
+  - B2 is not a growth experiment: the five cases have different shapes
+    (corridors and grids) over only a three-fold range of V, so its fit is poor
+    (R^2 0.73, slope CI -0.18 to 3.58). It confirms the speed on real maps.
 
 ---
 
