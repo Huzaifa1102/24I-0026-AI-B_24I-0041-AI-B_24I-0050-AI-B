@@ -1,1 +1,5 @@
 openpyxl==3.1.5
+# analysis and plots only (results/fits.csv, results/plots)
+numpy==2.5.4
+scipy==1.18.1
+matplotlib==3.11.2
