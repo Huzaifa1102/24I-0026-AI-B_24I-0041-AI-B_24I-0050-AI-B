@@ -1,0 +1,11 @@
+module,experiment,algorithm,instance,size,size2,time_s,time_iqr_s,ops,mem_bytes,status,note
+D,D1 pooled alarms,binary heap,first 1000 alarms of the tier-L sample pool,1000,,0.011643,0.003322,38342,33060,OK,longest queue 365; ops=comparisons+moves
+D,D1 pooled alarms,sorted list (baseline),first 1000 alarms of the tier-L sample pool,1000,,0.014344,0.000114,88696,32812,OK,longest queue 365; ops=comparisons+moves
+D,D1 pooled alarms,binary heap,first 2000 alarms of the tier-L sample pool,2000,,0.015404,0.006276,88052,72372,OK,longest queue 741; ops=comparisons+moves
+D,D1 pooled alarms,sorted list (baseline),first 2000 alarms of the tier-L sample pool,2000,,0.047349,0.008941,358517,72256,OK,longest queue 741; ops=comparisons+moves
+D,D1 pooled alarms,binary heap,first 4000 alarms of the tier-L sample pool,4000,,0.038716,0.003816,198906,265164,OK,longest queue 1474; ops=comparisons+moves
+D,D1 pooled alarms,sorted list (baseline),first 4000 alarms of the tier-L sample pool,4000,,0.189549,0.015855,1382972,265092,OK,longest queue 1474; ops=comparisons+moves
+D,D1 pooled alarms,binary heap,first 8000 alarms of the tier-L sample pool,8000,,0.085188,0.009317,446581,697392,OK,longest queue 2782; ops=comparisons+moves
+D,D1 pooled alarms,sorted list (baseline),first 8000 alarms of the tier-L sample pool,8000,,0.558829,0.034561,5309151,697284,OK,longest queue 2782; ops=comparisons+moves
+D,D1 pooled alarms,binary heap,first 16000 alarms of the tier-L sample pool,16000,,0.178364,0.046807,954897,1540944,OK,longest queue 5117; ops=comparisons+moves
+D,D1 pooled alarms,sorted list (baseline),first 16000 alarms of the tier-L sample pool,16000,,2.298642,0.227842,17501650,1540800,OK,longest queue 5117; ops=comparisons+moves
