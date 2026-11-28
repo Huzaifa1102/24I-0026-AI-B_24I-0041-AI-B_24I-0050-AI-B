@@ -77,7 +77,19 @@ results.
   in 1.3 s (about 75 ns per cell). The greedy is a merge sort, n log n. With
   hundreds of small crates the unused capacity left by the greedy is a tiny
   part of W, so it loses little; it only fails badly on traps such as case 47.
-- **After the run:** (to be filled in after the run)
+- **After the run** (2026-11-28 13:15, `results/results.csv`, fits in `results/fits.csv`):
+  - DP: slope **1.964** (95% CI 1.95 to 1.98, R^2 1.000), inside 2.0 +- 0.2.
+    At n = 2,000 the table had 11.8 million cells (W = 5,923: the mean crate
+    weight was 9.9 kg, not 10.5) and took **0.92 s**, inside 1.0 s +- 50%:
+    about 78 ns per cell, as on Day 1. Memory grew the same way, 12.2 MB of
+    rows at n = 2,000. Right.
+  - Greedy: slope **1.159** (1.13 to 1.19), inside 1.1 +- 0.15, and 7 ms at
+    n = 2,000. Right.
+  - The greedy reached **99.94% to 100%** of the DP value (exactly optimal at
+    3 of 5 sizes). Right, and closer than we expected: with hundreds of crates
+    of 1 to 20 kg the capacity it leaves unused is a few kg, worth little next
+    to totals of 3,751 to 66,760. Nothing went wrong in this round; the
+    greedy's weakness only shows on traps such as case 47 (55.6%).
 
 ---
 
@@ -102,7 +114,22 @@ results.
   a little less because a check stops at the first overlap. Taking the most
   valuable window first blocks the cheaper windows that overlap it, which the
   DP can combine for more value.
-- **After the run:** (to be filled in after the run)
+- **After the run** (2026-11-28 13:19, `results/results.csv`, fits in `results/fits.csv`):
+  - Earliest finish: slope **1.04** (0.66 to 1.41, R^2 0.963); DP: **1.15**
+    (0.74 to 1.56, R^2 0.964). Inside 1.1 +- 0.15, but the intervals are wide:
+    at n = 500 to 2,000 the runs take 3 to 19 ms and the IQR reaches 30% of the
+    time (timer noise and garbage collection on Windows), so the fit is loose.
+    DP at n = 8,000: **0.12 s**, inside the band. Right, weakly supported.
+  - Value first: slope **1.69** (1.59 to 1.79), inside 1.8 +- 0.25. Right. But
+    at n = 8,000 it took **0.35 s**, not 1 to 6 s. Wrong: it made 1.05 million
+    checks, not about 6 million, because a check stops at the first overlap and
+    most candidates overlap one of the valuable windows kept early.
+  - Value first reached **74.6% to 86.5%** of the DP value, against 60% to 85%
+    predicted. Mostly right; 86.5% at n = 1,000 is above the band.
+  - Wrong winner at the smallest size: at n = 500 value first (3.1 ms) beat the
+    DP (4.7 ms) and nearly matched earliest finish (2.9 ms). With few windows
+    kept its check loop is short, while the DP pays a merge sort and a binary
+    search per window. The crossover lies between 500 and 1,000 windows.
 
 ---
 
