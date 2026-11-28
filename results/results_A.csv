@@ -1,0 +1,11 @@
+module,experiment,algorithm,instance,size,size2,time_s,time_iqr_s,ops,mem_bytes,status,note
+A,A1 pooled crates,DP knapsack,first 125 crates of the tier-M sample pool,125,459,0.003989,6.5e-05,55970,84609,OK,"value: DP 3751, greedy 3751 (100.00%); ops=cells"
+A,A1 pooled crates,ratio greedy (baseline),first 125 crates of the tier-M sample pool,125,459,0.000295,3e-06,706,2376,OK,"value: DP 3751, greedy 3751 (100.00%); ops=comparisons"
+A,A1 pooled crates,DP knapsack,first 250 crates of the tier-M sample pool,250,845,0.015303,0.000131,208683,262806,OK,"value: DP 7732, greedy 7727 (99.94%); ops=cells"
+A,A1 pooled crates,ratio greedy (baseline),first 250 crates of the tier-M sample pool,250,845,0.000638,3e-06,1661,4616,OK,"value: DP 7732, greedy 7727 (99.94%); ops=comparisons"
+A,A1 pooled crates,DP knapsack,first 500 crates of the tier-M sample pool,500,1581,0.059502,0.001501,785728,888876,OK,"value: DP 15561, greedy 15561 (100.00%); ops=cells"
+A,A1 pooled crates,ratio greedy (baseline),first 500 crates of the tier-M sample pool,500,1581,0.001478,4e-05,3827,8884,OK,"value: DP 15561, greedy 15561 (100.00%); ops=comparisons"
+A,A1 pooled crates,DP knapsack,first 1000 crates of the tier-M sample pool,1000,3054,0.236069,0.00827,3044818,3247240,OK,"value: DP 31206, greedy 31206 (100.00%); ops=cells"
+A,A1 pooled crates,ratio greedy (baseline),first 1000 crates of the tier-M sample pool,1000,3054,0.003185,4.5e-05,8661,18164,OK,"value: DP 31206, greedy 31206 (100.00%); ops=comparisons"
+A,A1 pooled crates,DP knapsack,first 2000 crates of the tier-M sample pool,2000,5923,0.91932,0.016334,11828255,12223008,OK,"value: DP 66760, greedy 66755 (99.99%); ops=cells"
+A,A1 pooled crates,ratio greedy (baseline),first 2000 crates of the tier-M sample pool,2000,5923,0.007333,0.00052,19362,32820,OK,"value: DP 66760, greedy 66755 (99.99%); ops=comparisons"
