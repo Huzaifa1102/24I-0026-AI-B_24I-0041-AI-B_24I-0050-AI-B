@@ -1,37 +1,182 @@
 # LIFELINE - Algorithmic Relief-Command Engine
 
 Design and Analysis of Algorithms project, FAST NUCES Islamabad.
-Group 21, section AI-B (see `members.txt`).
+Group 21, section AI-B: Ahmed Raza (24I-0026), Abuzar Ali (24I-0041),
+Huzaifa Mudassar (24I-0050). Repository link in `repository.txt`.
 
 ## Layout
 
 | Path | Content |
 |---|---|
-| `src/` | The engine: data loader, validation layer, decision modules, campaign coordinator |
+| `src/` | The engine: data loader (`loader.py`), validation layer (`validation.py`), decision modules A to D, campaign coordinator (`campaign.py`), command line (`main.py`), experiment scripts (`exp_a.py` to `exp_d.py`), harness (`bench.py`), pooling (`pooling.py`), plots (`plots.py`) |
+| `tests/` | Unit, integration, reference and fault-injection tests (`python -m unittest discover -s tests -t .`) |
+| `results/` | `results.csv`, `fits.csv`, `plots/`, campaign outputs in `results/campaign/` |
+| `prediction_log.md` | Predictions written and committed before each experiment round, with what we got wrong after it |
 | `data/` | Master dataset version and checksums (`data/README.md`); our Iteration 1 files in `data/iteration1/` |
 | `proposal/` | `proposal.pdf`, the Iteration 1 algorithm-selection report |
-| `repository.txt`, `members.txt` | The repository link; names, roll numbers, sections and group number |
+| `report.pdf` | The final project report |
 
-## Setup
+## Setup and dependencies
 
-Python 3.12 or newer.
-
-```
-python -m pip install -r requirements.txt
-```
-
-Download the master dataset (`master_release_v1`) from Kaggle into `data/master/`
-as described in `data/README.md`, then check it:
-
-```
-python -m src.main verify
-```
+- Python 3.12 or newer: `python -m pip install -r requirements.txt`
+- `openpyxl` reads and writes Excel files (Iteration 1 only). `numpy` and `scipy`
+  are used only to fit growth curves, and `matplotlib` only to draw plots. No
+  library performs a decision algorithm: the knapsack DP, Dijkstra, BFS, the
+  interval scheduling methods, the binary heap and the merge sort are our own
+  code. The Python standard library is used for CSV reading, random numbers in
+  the synthetic maps, `heapq` only inside a deliberately faulty Dijkstra in the
+  fault-injection tests, and `sorted` only in the harness, the synthetic-map
+  builder and the test references.
+- The master dataset `master_release_v1` (Kaggle) must be unzipped into
+  `data/master/` (see `data/README.md`), or its folder named in the
+  environment variable `LIFELINE_DATA`.
 
 ## Run
 
 From the repository root:
 
 ```
-python -m src.main samples          # our samples of each tier (seed 21)
-python -m src.main info 21-40       # one case and the validation of its module inputs
+python -m src.main verify                                # check the dataset against its checksums
+python -m src.main campaign --out results/campaign       # the seven-day campaign on our five cases
+python -m src.main campaign 21-40                        # the campaign on any case
+python -m src.exp_a; python -m src.exp_b; python -m src.exp_c; python -m src.exp_d
+python -m src.plots                                      # results.csv, fits.csv and the plots
+python -m unittest discover -s tests -t .                # every test
 ```
+
+Every random number has a fixed seed (the group seed 21), so every command
+gives the same output on the same data.
+
+## Problem definitions
+
+- **A. Relief inventory (0/1 knapsack).** Input: n crates with integer weight
+  w_i >= 1 and value v_i (after the day's multiplier), capacity W. Output: a set
+  of whole crates with total weight at most W. Objective: maximum total value.
+- **B. Route planning (single-source shortest paths).** Input: V locations, E
+  roads, source HQ, today's closed roads. The step u -> v costs minutes(u, v) +
+  penalty(v). Output: a cheapest route and its cost, or "no route"; the set of
+  reachable locations; the fewest-roads route found level by level visiting
+  neighbours in ascending id. Objective: minimum cost.
+- **C. Rescue scheduling (interval scheduling).** Input: n windows with start,
+  finish and value. Output: pairwise compatible windows, touching allowed.
+  Objective: the most windows, or the most total value.
+- **D. Emergency queue (priority queue).** Input: m alarms with arrival tick and
+  priority. Output: the release order, one alarm per tick, always the most
+  urgent alarm present (priority descending, then tick, then alarm_id).
+
+## Algorithms, and the proposal
+
+| Module | Primary | Baseline | Proposal |
+|---|---|---|---|
+| A | DP over the capacity, O(nW) time and O(nW) bytes to recover the crates | Ratio greedy by exact cross-multiplication, O(n log n) | Retained |
+| B | Dijkstra on our binary heap, O((V + E) log V); BFS for reachability and fewest roads, O(V + E) | Driving the BFS fewest-roads route | Retained; Dijkstra skips stale heap entries instead of decreasing keys (same bound, simpler heap) |
+| C | Earliest finish for the most windows, O(n log n); weighted interval DP with binary search for the most value, O(n log n) | Highest value first, O(n^2) checks | Retained |
+| D | Binary min-heap on (-priority, tick, alarm_id), O(m log m) | Sorted list with insertion, O(m^2) | Retained |
+
+Added after the proposal: our own bottom-up merge sort (`src/sorting.py`)
+for every ordering, so no library sort runs inside an evaluated algorithm.
+No algorithm choice was changed.
+
+## Measurement
+
+- Hardware and software: 12th Gen Intel Core i5-1245U (10 cores, 12 threads),
+  15.6 GB RAM, Windows 11 Pro, CPython 3.12.7. All experiments ran on this one
+  machine, single-threaded.
+- Time: one discarded warm-up run, then the median of 5 runs with the
+  interquartile range (`time.perf_counter`), data loading excluded.
+- Memory: the peak of new allocations during one extra run (`tracemalloc`),
+  i.e. memory beyond the input. A run longer than 5 minutes is recorded as DNF.
+- Growth: least squares on log(time) against log(size), with the slope, its 95%
+  confidence interval, R^2 and the largest relative error (`results/fits.csv`).
+
+Operation counts (`ops` in `results.csv`; preprocessing such as building the
+adjacency lists is counted separately and not included):
+
+| Family | Module | What `ops` counts |
+|---|---|---|
+| Selection and tabulation | A, DP | table cells computed |
+| Ordering | A, greedy; C | key comparisons in the merge sort (and binary search for the C DP) |
+| Selection | C, value first | compatibility checks against kept windows |
+| Map exploration and routes | B | Dijkstra: relaxations attempted; BFS: edges examined |
+| Queues | D | key comparisons plus element moves (a swap counts as 2; list shifts as moves) |
+
+## Testing
+
+`python -m unittest discover -s tests -t .` runs every test (about 25 s with
+the dataset; tests that need the dataset are skipped without it):
+
+- Unit tests on hand-made inputs, including boundary cases (empty input,
+  capacity 0, touching windows, unreachable targets, ties).
+- Reference tests: Module A against exhaustive search and against `cargo_opt`
+  of all 1,429 tier-S master cases; Module C against exhaustive search and the
+  two window claims of all tier-S cases; Module B against Bellman-Ford under
+  road closures; Module D against a brute-force scan.
+- Invariants on every output: routes use open roads and their cost adds up,
+  loads respect the capacity, staffed windows are compatible, alarms leave one
+  per tick after arriving.
+- Trap cases of the master: 47 (greedy at most 60%), 48 (fewest roads at least
+  1.5 times the cheapest), 46 and 49 inside the module samples.
+- Integration tests of the campaign, and malformed inputs rejected by the
+  validation layer.
+- Fault injection (`tests/test_faults_*.py`): 8 deliberate faults (wrong tie
+  rules in B and D, wrong step cost in B, missing validation check, wrong DP
+  boundary, touching windows treated as overlapping, a heap without sift-down,
+  a missing arrival check); for each, the test suite fails.
+
+## Clashes and interpretations
+
+- The campaign says the player starts each day at the HQ and calls only Day 7
+  a one-way trip, so Days 1 to 6 are round trips (HQ to destination and back on
+  the same day's map) and Day 7 is one way.
+- An alarm added by the calendar (Days 2 and 5) gets the next free alarm_id.
+- When no alarm is waiting, the queue jumps to the next arrival tick instead of
+  releasing nothing for many ticks; the release order is unchanged.
+- Value multipliers are whole numbers, so floor(base value x multiplier) is exact.
+
+## Results in brief
+
+All rounds finished (no DNF or FAIL); full rows in `results/results.csv`, fits in
+`results/fits.csv`, plots in `results/plots/`, campaign reports in
+`results/campaign/`, and every prediction with what we got wrong in
+`prediction_log.md`.
+
+| Experiment | Primary | Baseline |
+|---|---|---|
+| A1, n = 2,000 crates | DP 0.92 s, slope 1.96, optimal | greedy 0.007 s, slope 1.16, 99.94% to 100% of optimal |
+| B1, V = 16,000 locations | Dijkstra 0.21 s, slope 1.17 | BFS 0.021 s, slope 1.14; its route costs up to 1.25 times more |
+| C1, n = 8,000 windows | DP 0.12 s, slope 1.15 | value first 0.35 s, slope 1.69, 74.6% to 86.5% of the best value |
+| D1, m = 16,000 alarms | heap 0.18 s, slope 1.03 | sorted list 2.30 s, slope 1.82 |
+
+The campaign ran on five cases (tiers S, M, L, the trap case 1-46 and our trap
+21-48, the deliberately difficult scenario): every constraint check passed on
+every day. On 21-48 the fewest-roads route costs 374 against 32 for Dijkstra on
+Day 4, and the week's route cost is 738 against 78.
+
+## Recommendation (Problem N)
+
+For the lead designer of the relief command.
+
+**Module B, route planning: ship Dijkstra on a binary heap, with BFS only for
+the reachability check.** Evidence: B1 takes 0.21 s at 16,000 locations and
+grows like V log V (slope 1.17, 95% CI 1.10 to 1.23); it agrees with
+Bellman-Ford on every tested map with closures (`tests/test_routing.py`); and
+driving the fewest-roads route instead costs up to 1.25 times more on random
+maps, 10.9 times more on the trap-48 maps and 374 against 32 on Day 4 of the
+campaign on 21-48. Assumption: every step costs more than zero (minutes at
+least 1, penalties at least 0, also after the Storm and Dangerous-area
+changes). It would be wrong if a step could cost zero or less, for example a
+reward for passing a depot: then Dijkstra can settle a location too early.
+Measure the smallest step cost after each day's changes; if it is ever 0 or
+below, switch to Bellman-Ford.
+
+<!-- RECOMMENDATION A AND C: added by Abuzar Ali -->
+
+<!-- RECOMMENDATION D AND FAILURE MODES: added by Huzaifa Mudassar -->
+
+## Known limitations
+
+- Pure Python: the knapsack table costs about 78 ns per cell, so a day with
+  thousands of crates and a capacity of tens of thousands takes seconds.
+- Module B builds the adjacency lists again for every trip; a campaign with
+  many trips a day would reuse them.
+- The bonus interface is not part of the required engine (see below if present).
