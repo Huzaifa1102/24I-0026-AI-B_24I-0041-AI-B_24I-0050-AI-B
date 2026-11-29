@@ -1,0 +1,288 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LIFELINE Relief Command</title>
+<style>
+  :root { --ink:#1d2733; --muted:#5b6775; --line:#d9dee5; --bg:#f4f6f9; --card:#fff; --blue:#2563eb;
+          --green:#15803d; --orange:#c2410c; --red:#b91c1c; --soft:#eef3fb; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:"Segoe UI", system-ui, sans-serif; color:var(--ink); background:var(--bg); }
+  header { background:#0f2a4a; color:#fff; padding:14px 24px; display:flex; align-items:baseline; gap:14px; }
+  header h1 { margin:0; font-size:20px; } header span { color:#b8c7da; font-size:13px; }
+  main { max-width:1150px; margin:20px auto; padding:0 16px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:16px 18px; margin-bottom:16px; }
+  .row { display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
+  input, select { padding:8px 10px; border:1px solid var(--line); border-radius:7px; font-size:14px; }
+  input[type=text] { width:120px; }
+  button { padding:8px 14px; border:0; border-radius:7px; background:var(--blue); color:#fff; font-size:14px; cursor:pointer; }
+  button.ghost { background:var(--soft); color:var(--blue); }
+  button:disabled { opacity:.55; cursor:wait; }
+  .chip { padding:5px 10px; border-radius:999px; background:var(--soft); color:var(--blue); font-size:13px; cursor:pointer; border:0; }
+  .msg { padding:10px 12px; border-radius:7px; margin-top:10px; font-size:14px; display:none; }
+  .msg.error { display:block; background:#fdecec; color:var(--red); border:1px solid #f5c2c2; }
+  .msg.info { display:block; background:#eef6ee; color:var(--green); border:1px solid #c9e6c9; }
+  .msg.wait { display:block; background:var(--soft); color:var(--blue); border:1px solid #cfdcf3; }
+  .stats { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:10px; margin-top:12px; }
+  .stat { background:var(--soft); border-radius:8px; padding:10px; }
+  .stat b { display:block; font-size:20px; } .stat span { font-size:12px; color:var(--muted); }
+  .tabs { display:flex; gap:4px; border-bottom:1px solid var(--line); margin-bottom:14px; flex-wrap:wrap; }
+  .tab { background:none; color:var(--muted); border-radius:7px 7px 0 0; padding:9px 14px; }
+  .tab.on { background:var(--card); color:var(--ink); border:1px solid var(--line); border-bottom-color:var(--card); margin-bottom:-1px; font-weight:600; }
+  .pane { display:none; } .pane.on { display:block; }
+  table { border-collapse:collapse; width:100%; font-size:13px; margin-top:10px; }
+  th, td { border-bottom:1px solid var(--line); padding:6px 8px; text-align:left; } th { background:#f7f9fc; }
+  .ok { color:var(--green); font-weight:600; } .bad { color:var(--red); font-weight:600; }
+  .route { display:flex; flex-wrap:wrap; gap:6px; align-items:center; margin:8px 0; }
+  .node { padding:4px 8px; border-radius:6px; font-size:12px; border:1px solid var(--line); background:#fff; }
+  .node.D { background:#0f2a4a; color:#fff; } .node.H { background:#fde2e2; } .node.S { background:#e2f0fd; }
+  .muted { color:var(--muted); font-size:13px; } h2 { font-size:16px; margin:0 0 6px; } h3 { font-size:14px; margin:14px 0 4px; }
+  svg text { font-family:"Segoe UI", sans-serif; font-size:11px; fill:#333; }
+  .legend span { display:inline-block; width:12px; height:12px; border-radius:2px; vertical-align:middle; margin:0 4px 0 12px; }
+</style>
+</head>
+<body>
+<header><h1>LIFELINE Relief Command</h1><span>Group 21, AI-B &middot; master_release_v1 &middot; algorithms written by the group</span></header>
+<main>
+  <div class="card">
+    <h2>1. Choose a case</h2>
+    <div class="row">
+      <input id="caseId" type="text" list="caseList" value="21-48" aria-label="case id">
+      <datalist id="caseList"></datalist>
+      <button id="loadBtn" onclick="loadCase()">Load case</button>
+      <span class="muted">Quick picks:</span><span id="quick" class="row"></span>
+    </div>
+    <div id="caseMsg" class="msg"></div>
+    <div id="summary"></div>
+  </div>
+
+  <div class="card" id="work" style="display:none">
+    <div class="tabs">
+      <button class="tab on" data-p="A">A &middot; Truck load</button>
+      <button class="tab" data-p="B">B &middot; Route</button>
+      <button class="tab" data-p="C">C &middot; Rescue windows</button>
+      <button class="tab" data-p="D">D &middot; Alarm queue</button>
+      <button class="tab" data-p="E">Seven-day campaign</button>
+    </div>
+
+    <div class="pane on" id="pA">
+      <div class="row">Truck capacity (kg): <input id="cap" type="number" min="0" style="width:110px">
+        <button onclick="run('A')">Load the truck</button>
+        <span class="muted">DP knapsack (exact) against the value-per-kg greedy</span></div>
+      <div id="outA"></div>
+    </div>
+    <div class="pane" id="pB">
+      <div class="row">Destination: <select id="target"></select>
+        Closed roads: <select id="closed"></select>
+        <button onclick="run('B')">Plan the route</button></div>
+      <div id="outB"></div>
+    </div>
+    <div class="pane" id="pC">
+      <div class="row">Day: <select id="day"><option value="0">all windows</option>
+        <option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option></select>
+        <button onclick="run('C')">Choose windows</button>
+        <span class="muted">On day d, windows whose id + d is divisible by 5 are unavailable</span></div>
+      <div id="outC"></div>
+    </div>
+    <div class="pane" id="pD">
+      <div class="row"><button onclick="run('D')">Release the alarms</button>
+        <span class="muted">One alarm per tick, most urgent first (binary heap)</span></div>
+      <div id="outD"></div>
+    </div>
+    <div class="pane" id="pE">
+      <div class="row"><button onclick="run('E')">Run the seven days</button>
+        <span class="muted">Each day: route (B), load (A), windows (C), alarms (D), with every constraint checked</span></div>
+      <div id="outE"></div>
+    </div>
+  </div>
+</main>
+<script>
+let current = null;
+const $ = id => document.getElementById(id);
+const fmt = n => (n === null || n === undefined) ? "-" : Number(n).toLocaleString();
+const SCEN = {1:"Delta Flood",2:"Mountain Earthquake",3:"Coastal Cyclone",4:"Urban Flash Flood",5:"Landslide Corridor",6:"Outbreak Camp"};
+
+function show(el, kind, text) { el.className = "msg " + kind; el.textContent = text; }
+async function api(path) {
+  const r = await fetch(path);
+  const body = await r.json();
+  if (!r.ok) throw new Error(body.error || "Request failed.");
+  return body;
+}
+
+async function init() {
+  try {
+    const s = await api("/api/suggestions");
+    s.default.forEach(id => { const b = document.createElement("button"); b.className = "chip"; b.textContent = id;
+      b.onclick = () => { $("caseId").value = id; loadCase(); }; $("quick").appendChild(b); });
+    s.default.concat(s.ours).forEach(id => { const o = document.createElement("option"); o.value = id; $("caseList").appendChild(o); });
+  } catch (e) { show($("caseMsg"), "error", "Could not reach the engine: " + e.message); }
+}
+
+async function loadCase() {
+  const id = $("caseId").value.trim(), btn = $("loadBtn"), msg = $("caseMsg");
+  btn.disabled = true; show(msg, "wait", "Loading case " + id + " from the master dataset (this takes a few seconds the first time)...");
+  try {
+    const c = await api("/api/case?id=" + encodeURIComponent(id));
+    current = c;
+    const bad = Object.entries(c.validation).filter(([m, p]) => p.length);
+    show(msg, bad.length ? "error" : "info", bad.length ? "Loaded, but some inputs are invalid: " + bad.map(([m, p]) => m + ": " + p.join("; ")).join(" | ")
+                                                    : "Case " + c.id + " loaded; every module input passed validation.");
+    $("summary").innerHTML = `<div class="stats">
+      <div class="stat"><b>${c.id}</b><span>tier ${c.tier} &middot; ${SCEN[c.scenario]}</span></div>
+      <div class="stat"><b>${fmt(c.counts.crates)}</b><span>crates, capacity ${fmt(c.capacity)} kg</span></div>
+      <div class="stat"><b>${fmt(c.counts.locations)}</b><span>locations, ${fmt(c.counts.roads)} roads, ${c.waves} waves</span></div>
+      <div class="stat"><b>${fmt(c.counts.windows)}</b><span>rescue windows</span></div>
+      <div class="stat"><b>${fmt(c.counts.incidents)}</b><span>alarms</span></div></div>`;
+    $("cap").value = c.capacity;
+    $("target").innerHTML = c.targets.map((t, i) => `<option value="${t}">target_${i}: location ${t}</option>`).join("")
+                          + `<option value="other">another location...</option>`;
+    let opts = `<option value="none">none (Day 1)</option>`;
+    for (let i = 0; i < c.waves; i++) opts += `<option value="wave${i}">wave ${i}</option>`;
+    $("closed").innerHTML = opts + `<option value="all">all waves (flood, Days 6-7)</option>`;
+    $("work").style.display = "block";
+    ["A","B","C","D","E"].forEach(p => $("out" + p).innerHTML = "");
+  } catch (e) {
+    show(msg, "error", e.message);
+    current = null; $("work").style.display = "none"; $("summary").innerHTML = "";
+  }
+  btn.disabled = false;
+}
+
+document.querySelectorAll(".tab").forEach(t => t.onclick = () => {
+  document.querySelectorAll(".tab").forEach(x => x.classList.toggle("on", x === t));
+  document.querySelectorAll(".pane").forEach(p => p.classList.toggle("on", p.id === "p" + t.dataset.p));
+});
+
+async function run(p) {
+  const out = $("out" + p), btn = document.querySelector("#p" + p + " button");
+  btn.disabled = true; out.innerHTML = `<div class="msg wait">Running...</div>`;
+  try {
+    const id = encodeURIComponent(current.id);
+    if (p === "A") out.innerHTML = viewA(await api(`/api/inventory?id=${id}&capacity=${encodeURIComponent($("cap").value)}`));
+    if (p === "B") {
+      let t = $("target").value;
+      if (t === "other") { t = prompt("Location id (0 to " + (current.counts.locations - 1) + "):", "1"); if (t === null) throw new Error("No location chosen."); }
+      out.innerHTML = viewB(await api(`/api/route?id=${id}&target=${encodeURIComponent(t)}&closed=${$("closed").value}`));
+    }
+    if (p === "C") out.innerHTML = viewC(await api(`/api/windows?id=${id}&day=${$("day").value}`));
+    if (p === "D") out.innerHTML = viewD(await api(`/api/alarms?id=${id}`));
+    if (p === "E") out.innerHTML = viewE(await api(`/api/campaign?id=${id}`));
+  } catch (e) { out.innerHTML = `<div class="msg error">${e.message}</div>`; }
+  btn.disabled = false;
+}
+
+function bars(items, max, unit) {   // horizontal bar chart: [label, value, colour]
+  const w = 620, h = 26 * items.length + 30;
+  let s = `<svg width="${w}" height="${h}">`;
+  items.forEach(([label, v, col], i) => {
+    const len = max ? 330 * v / max : 0, y = 8 + i * 26;
+    s += `<text x="0" y="${y + 13}">${label}</text><rect x="150" y="${y}" width="${len}" height="18" fill="${col}"/>
+          <text x="${156 + len}" y="${y + 13}">${fmt(v)} ${unit}</text>`;
+  });
+  return s + `<text x="150" y="${h - 4}" fill="#666">bar length: ${unit}</text></svg>`;
+}
+
+function viewA(r) {
+  const gap = r.dp.value - r.greedy.value;
+  return `<div class="stats">
+    <div class="stat"><b>${fmt(r.dp.value)}</b><span>best value (DP), ${r.dp.count} crates, ${r.dp.ms} ms</span></div>
+    <div class="stat"><b>${fmt(r.greedy.value)}</b><span>greedy value, ${r.greedy.count} crates, ${r.greedy.ms} ms</span></div>
+    <div class="stat"><b>${r.dp.value ? (100 * r.greedy.value / r.dp.value).toFixed(2) : "100"}%</b><span>greedy reaches of the best${gap ? ", loses " + fmt(gap) : ""}</span></div></div>
+    <h3>Value and weight used</h3>
+    ${bars([["DP value", r.dp.value, "#15803d"], ["Greedy value", r.greedy.value, "#c2410c"]], Math.max(r.dp.value, r.greedy.value), "value")}
+    ${bars([["DP weight", r.dp.weight, "#15803d"], ["Greedy weight", r.greedy.weight, "#c2410c"], ["Capacity", r.capacity, "#94a3b8"]], r.capacity || 1, "kg")}
+    <h3>First ${r.rows.length} of ${fmt(r.crates)} crates</h3>
+    <table><tr><th>Crate</th><th>Category</th><th>Weight (kg)</th><th>Value</th><th>Value per kg</th><th>DP loads it</th><th>Greedy loads it</th></tr>
+    ${r.rows.map(c => `<tr><td>${c.id}</td><td>${["Food","Water","Medicine","Tool","Rare"][c.cat]}</td><td>${c.weight}</td><td>${c.value}</td>
+      <td>${(c.value / c.weight).toFixed(2)}</td><td>${c.dp ? "<span class=ok>yes</span>" : ""}</td><td>${c.greedy ? "<span class=ok>yes</span>" : ""}</td></tr>`).join("")}</table>`;
+}
+
+function chain(route) {
+  return `<div class="route">${route.map(([v, k], i) => (i ? "&rarr;" : "") + `<span class="node ${k}">${v} ${k}</span>`).join(" ")}</div>`;
+}
+function viewB(r) {
+  if (!r.cheapest) return `<div class="msg error">No route: location ${r.target} cannot be reached from the HQ with ${r.closed} (${r.closed_count} roads closed). Only ${fmt(r.reachable)} of ${fmt(r.locations)} locations are reachable, so the trip is skipped.</div>`;
+  const extra = r.fewest.cost - r.cheapest.cost;
+  return `<div class="stats">
+    <div class="stat"><b>${fmt(r.cheapest.cost)}</b><span>cheapest cost (Dijkstra), ${r.cheapest.route.length - 1} roads</span></div>
+    <div class="stat"><b>${fmt(r.fewest.cost)}</b><span>fewest-roads route cost, ${r.fewest.roads} roads</span></div>
+    <div class="stat"><b>${(r.fewest.cost / Math.max(1, r.cheapest.cost)).toFixed(2)}x</b><span>baseline cost against cheapest</span></div>
+    <div class="stat"><b>${fmt(r.reachable)}</b><span>of ${fmt(r.locations)} locations reachable (${r.closed})</span></div></div>
+    <h3>Cheapest route (cost = minutes + penalty of each location entered)</h3>${chain(r.cheapest.route)}
+    <h3>Fewest-roads route${extra > 0 ? ` <span class="bad">(costs ${fmt(extra)} more)</span>` : " (same cost)"}</h3>${chain(r.fewest.route)}
+    <p class="muted">D = HQ, H = hospital, S = shelter, J = junction. Planned in ${r.ms} ms.</p>`;
+}
+
+function viewC(r) {
+  const ws = r.shown; if (!ws.length) return `<div class="msg info">No windows are available on this day.</div>`;
+  const t0 = Math.min(...ws.map(w => w.start)), t1 = Math.max(...ws.map(w => w.finish));
+  const lanes = []; ws.forEach(w => { let l = lanes.findIndex(end => end <= w.start); if (l < 0) { l = lanes.length; lanes.push(0); } lanes[l] = w.finish; w.lane = l; });
+  const W = 1060, H = 14 * lanes.length + 50, x = t => 10 + (W - 20) * (t - t0) / Math.max(1, t1 - t0);
+  let s = `<svg width="${W}" height="${H}">`;
+  ws.forEach(w => s += `<rect x="${x(w.start)}" y="${8 + 14 * w.lane}" width="${Math.max(2, x(w.finish) - x(w.start))}" height="11" rx="2"
+     fill="${w.dp ? "#15803d" : "#cbd5e1"}" stroke="${w.baseline ? "#c2410c" : "none"}" stroke-width="2"><title>window ${w.id}: ${w.start}-${w.finish} min, value ${w.value}</title></rect>`);
+  s += `<text x="10" y="${H - 8}">${t0} min</text><text x="${W - 70}" y="${H - 8}">${t1} min</text><text x="${W / 2 - 80}" y="${H - 8}">time of day (minutes)</text></svg>`;
+  return `<div class="stats">
+    <div class="stat"><b>${fmt(r.most)}</b><span>most windows (earliest finish), ${r.ms.count} ms</span></div>
+    <div class="stat"><b>${fmt(r.value)}</b><span>best value (weighted DP), ${r.staffed} windows, ${r.ms.value} ms</span></div>
+    <div class="stat"><b>${fmt(r.baseline)}</b><span>value first (baseline), ${r.ms.baseline} ms</span></div>
+    <div class="stat"><b>${fmt(r.available)}</b><span>windows available</span></div></div>
+    <h3>Timeline of the first ${ws.length} windows by start time</h3>
+    <div class="legend muted"><span style="background:#15803d"></span>staffed by the DP<span style="background:#cbd5e1"></span>not staffed<span style="border:2px solid #c2410c"></span>chosen by value first</div>${s}`;
+}
+
+function viewD(r) {
+  if (!r.alarms) return `<div class="msg info">${r.message}</div>`;
+  const q = r.queue, maxT = Math.max(...q.map(p => p[0])) || 1, maxQ = Math.max(...q.map(p => p[1])) || 1, W = 760, H = 230;
+  const pts = q.map(([t, n]) => `${50 + (W - 70) * t / maxT},${H - 30 - (H - 50) * n / maxQ}`).join(" ");
+  const svg = `<svg width="${W}" height="${H}"><polyline points="${pts}" fill="none" stroke="#2563eb" stroke-width="2"/>
+    <line x1="50" y1="${H - 30}" x2="${W - 20}" y2="${H - 30}" stroke="#999"/><line x1="50" y1="20" x2="50" y2="${H - 30}" stroke="#999"/>
+    <text x="${W / 2 - 50}" y="${H - 8}">time (ticks)</text><text x="54" y="16">alarms waiting (count), max ${fmt(maxQ)}</text>
+    <text x="50" y="${H - 16}">0</text><text x="${W - 60}" y="${H - 16}">${fmt(maxT)}</text></svg>`;
+  return `<div class="stats">
+    <div class="stat"><b>${fmt(r.alarms)}</b><span>alarms released, one per tick</span></div>
+    <div class="stat"><b>${r.mean_wait}</b><span>mean wait (ticks); max ${fmt(r.max_wait)}</span></div>
+    <div class="stat"><b>${r.ms.heap} ms</b><span>binary heap</span></div>
+    <div class="stat"><b>${r.ms.list} ms</b><span>sorted list (baseline), same order</span></div></div>
+    <h3>Queue length over time</h3>${svg}
+    <h3>First ${r.first.length} releases</h3>
+    <table><tr><th>Released at tick</th><th>Alarm</th><th>Priority</th><th>Arrived at tick</th><th>Waited</th></tr>
+    ${r.first.map(a => `<tr><td>${a.tick}</td><td>${a.id}</td><td>${a.priority}</td><td>${a.arrived}</td><td>${a.tick - a.arrived}</td></tr>`).join("")}</table>`;
+}
+
+function viewE(r) {
+  const t = r.totals;
+  const rows = r.days.map(d => `<tr><td>${d.day}</td><td>${d.event}</td><td>${d.destination}</td><td>${d.closed_roads}</td>
+    <td>${d.trip ? "<span class=ok>made</span>" : "<span class=bad>skipped</span>"}</td>
+    <td>${d.trip ? fmt(d.route_cost) + " (" + fmt(d.baseline_route_cost) + ")" : "-"}</td>
+    <td>${d.load_value === null ? "-" : fmt(d.load_value) + " (" + fmt(d.baseline_load_value) + ")"}</td>
+    <td>${fmt(d.window_value)} (${fmt(d.baseline_window_value)})</td><td>${d.mean_wait.toFixed(1)}</td>
+    <td>${d.checks.every(c => c[1]) ? "<span class=ok>all pass</span>" : "<span class=bad>" + d.checks.filter(c => !c[1]).map(c => c[0]).join("; ") + "</span>"}</td></tr>`).join("");
+  return `<div class="stats">
+    <div class="stat"><b>${t.trips} of 7</b><span>trips made</span></div>
+    <div class="stat"><b>${fmt(t.route_cost)}</b><span>route cost (fewest roads: ${fmt(t.baseline_route_cost)})</span></div>
+    <div class="stat"><b>${fmt(t.load_value)}</b><span>load value (greedy: ${fmt(t.baseline_load_value)})</span></div>
+    <div class="stat"><b>${fmt(t.window_value)}</b><span>window value (value first: ${fmt(t.baseline_window_value)})</span></div>
+    <div class="stat"><b class="${t.all_checks ? "ok" : "bad"}">${t.all_checks ? "all pass" : "FAILED"}</b><span>constraint checks, ${(r.ms / 1000).toFixed(1)} s</span></div></div>
+    <table><tr><th>Day</th><th>Event</th><th>Destination</th><th>Roads closed</th><th>Trip</th><th>Route cost (baseline)</th>
+    <th>Load value (greedy)</th><th>Window value (value first)</th><th>Mean alarm wait</th><th>Checks</th></tr>${rows}</table>
+    <p class="muted">Days 1 to 6 are round trips; Day 7 is one way and has no loading.</p>`;
+}
+async function start() {      // links such as ?case=21-48&tab=E open a case and run a tab
+  await init();
+  const q = new URLSearchParams(location.search);
+  if (!q.get("case")) return;
+  $("caseId").value = q.get("case");
+  await loadCase();
+  const tab = q.get("tab");
+  if (current && tab && "ABCDE".includes(tab)) {
+    document.querySelector(`.tab[data-p="${tab}"]`).click();
+    await run(tab);
+  }
+}
+start();
+</script>
+</body>
+</html>

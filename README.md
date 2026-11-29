@@ -15,6 +15,7 @@ Huzaifa Mudassar (24I-0050). Repository link in `repository.txt`.
 | `data/` | Master dataset version and checksums (`data/README.md`); our Iteration 1 files in `data/iteration1/` |
 | `proposal/` | `proposal.pdf`, the Iteration 1 algorithm-selection report |
 | `report.pdf` | The final project report |
+| `ui/` | The web interface (bonus) |
 
 ## Setup and dependencies
 
@@ -46,6 +47,22 @@ python -m unittest discover -s tests -t .                # every test
 
 Every random number has a fixed seed (the group seed 21), so every command
 gives the same output on the same data.
+
+## Web interface (bonus)
+
+```
+python -m ui.server          # opens http://localhost:8021 in the browser
+```
+
+Load any case of the master dataset, then run Module A (truck load against
+the capacity), B (route on today's map, drawn as a chain of locations), C (a
+timeline of the staffed windows), D (queue length over time and the first
+releases) or the whole seven-day campaign. Each result is shown next to its
+baseline. Buttons show "Running..." while the engine works, and wrong input
+or an unreachable destination gets a plain message instead of a crash. A link
+such as `http://localhost:8021/?case=21-48&tab=E` opens a case and runs a tab
+directly. The interface is a thin layer (`ui/server.py`, standard library
+only, and `ui/index.html`) over the same engine code as the command line.
 
 ## Problem definitions
 
@@ -227,4 +244,4 @@ about a thousand waiting alarms the choice does not matter.
   thousands of crates and a capacity of tens of thousands takes seconds.
 - Module B builds the adjacency lists again for every trip; a campaign with
   many trips a day would reuse them.
-- The bonus interface is not part of the required engine (see below if present).
+- The web interface runs only on the local computer and loads one case at a time.
