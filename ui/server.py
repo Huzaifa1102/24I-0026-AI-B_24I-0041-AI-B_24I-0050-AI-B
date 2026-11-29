@@ -19,6 +19,9 @@ from src import campaign, emergency, inventory, loader, routing, scheduling, val
 PORT = 8021
 PAGE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "index.html")
 TABLES = ["crates", "locations", "roads", "waves", "windows", "incidents"]
+CATEGORIES = ["Food", "Water", "Medicine", "Tool", "Rare"]
+SCENARIOS = {1: "Delta Flood", 2: "Mountain Earthquake", 3: "Coastal Cyclone", 4: "Urban Flash Flood",
+             5: "Landslide Corridor", 6: "Outbreak Camp"}
 _cases, _index, _lock = {}, None, threading.Lock()
 
 
@@ -80,7 +83,7 @@ def api_case(params):
     case = get_case(params.get("id", [""])[0])
     info = case.info
     waves = sorted({w for w, _ in case.table("waves")})
-    return {"id": case.id, "tier": case.tier, "scenario": case.scenario,
+    return {"id": case.id, "tier": case.tier, "scenario": case.scenario, "scenario_name": SCENARIOS[case.scenario],
             "counts": {t: len(case.table(t)) for t in TABLES}, "capacity": info["capacity"],
             "targets": [info["target_0"], info["target_1"], info["target_2"]], "waves": len(waves),
             "validation": {m: p[:3] for m, p in validation.check_case(case).items()}}
@@ -98,7 +101,18 @@ def api_inventory(params):
     (greedy, g_chosen), ms_g = timed(lambda: inventory.ratio_greedy(crates, capacity))
     weight = {c: w for c, w, _ in crates}
     picked, g_picked = set(chosen), set(g_chosen)
-    return {"capacity": capacity, "crates": len(crates),
+    by_cat = {name: {"dp_weight": 0, "dp_value": 0, "greedy_weight": 0, "greedy_value": 0, "all": 0}
+              for name in CATEGORIES}
+    for cid, cat, w, v, _, _ in case.table("crates"):
+        slot = by_cat[CATEGORIES[cat]]
+        slot["all"] += 1
+        if cid in picked:
+            slot["dp_weight"] += w
+            slot["dp_value"] += v
+        if cid in g_picked:
+            slot["greedy_weight"] += w
+            slot["greedy_value"] += v
+    return {"capacity": capacity, "crates": len(crates), "by_category": by_cat,
             "dp": {"value": best, "count": len(chosen), "weight": sum(weight[c] for c in chosen), "ms": ms_dp},
             "greedy": {"value": greedy, "count": len(g_chosen), "weight": sum(weight[c] for c in g_chosen), "ms": ms_g},
             "rows": [{"id": c, "cat": r[1], "weight": r[2], "value": r[3], "dp": c in picked, "greedy": c in g_picked}
@@ -131,13 +145,19 @@ def api_route(params):
     closed, label = closed_roads(case, params.get("closed", ["none"])[0])
     plan, ms = timed(lambda: routing.plan(case.table("locations"), case.table("roads"), 0, target, closed))
     kind = {i: t for i, t, _ in case.table("locations")}
+    adj = routing.build_adjacency(V, case.table("roads"), closed)
+    penalty = [p for _, _, p in case.table("locations")]
+
+    def steps(route):
+        return [next(m for w, m in adj[u] if w == v) + penalty[v] for u, v in zip(route, route[1:])]
+
     out = {"target": target, "closed": label, "closed_count": len(closed), "reachable": len(plan["reachable"]),
            "locations": V, "ms": ms, "cheapest": None, "fewest": None}
     if plan["cheapest"]:
         cost, route = plan["cheapest"]
-        out["cheapest"] = {"cost": cost, "route": [[v, kind[v]] for v in route]}
+        out["cheapest"] = {"cost": cost, "route": [[v, kind[v]] for v in route], "steps": steps(route)}
         roads, froute, fcost = plan["fewest"]
-        out["fewest"] = {"cost": fcost, "roads": roads, "route": [[v, kind[v]] for v in froute]}
+        out["fewest"] = {"cost": fcost, "roads": roads, "route": [[v, kind[v]] for v in froute], "steps": steps(froute)}
     return out
 
 
@@ -148,8 +168,11 @@ def api_windows(params):
     most, ms_c = timed(lambda: scheduling.most_windows(windows))
     (value, chosen), ms_v = timed(lambda: scheduling.best_value(windows))
     (base, b_chosen), ms_b = timed(lambda: scheduling.value_first(windows))
-    show = sorted(windows, key=lambda w: (w[1], w[0]))[:70]
     picked, b_picked = set(chosen), set(b_chosen)
+    # every staffed window (up to 60), filled up to 80 with the earliest others
+    staffed = [w for w in windows if w[0] in picked][:60]
+    others = [w for w in sorted(windows, key=lambda w: (w[1], w[0])) if w[0] not in picked][:80 - len(staffed)]
+    show = sorted(staffed + others, key=lambda w: (w[1], w[0]))
     return {"available": len(windows), "most": len(most), "value": value, "staffed": len(chosen), "baseline": base,
             "ms": {"count": ms_c, "value": ms_v, "baseline": ms_b},
             "shown": [{"id": w[0], "start": w[1], "finish": w[2], "value": w[3], "dp": w[0] in picked,

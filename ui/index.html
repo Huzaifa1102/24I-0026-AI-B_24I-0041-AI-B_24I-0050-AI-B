@@ -3,151 +3,229 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="only light">
 <title>LIFELINE Relief Command</title>
 <style>
-  :root { --ink:#1d2733; --muted:#5b6775; --line:#d9dee5; --bg:#f4f6f9; --card:#fff; --blue:#2563eb;
-          --green:#15803d; --orange:#c2410c; --red:#b91c1c; --soft:#eef3fb; }
+  :root {
+    color-scheme: only light;
+    --ink:#16202c; --muted:#617082; --line:#e1e6ed; --bg:#eef2f7; --card:#fff;
+    --navy:#0b2545; --blue:#2563eb; --green:#16a34a; --red:#dc2626; --amber:#d97706;
+    --A:#16a34a; --B:#2563eb; --C:#7c3aed; --D:#ea580c; --E:#0d9488;
+    --shadow:0 1px 2px rgba(16,24,40,.06), 0 4px 14px rgba(16,24,40,.06);
+  }
   * { box-sizing:border-box; }
-  body { margin:0; font-family:"Segoe UI", system-ui, sans-serif; color:var(--ink); background:var(--bg); }
-  header { background:#0f2a4a; color:#fff; padding:14px 24px; display:flex; align-items:baseline; gap:14px; }
-  header h1 { margin:0; font-size:20px; } header span { color:#b8c7da; font-size:13px; }
-  main { max-width:1150px; margin:20px auto; padding:0 16px; }
-  .card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:16px 18px; margin-bottom:16px; }
+  body { margin:0; font-family:"Segoe UI", system-ui, -apple-system, sans-serif; color:var(--ink); background:var(--bg); }
+  header { background:linear-gradient(110deg, #0b2545 0%, #13315c 55%, #1d4e89 100%); color:#fff; padding:16px 28px;
+           display:flex; align-items:center; gap:14px; box-shadow:0 2px 10px rgba(0,0,0,.15); }
+  header .logo { width:38px; height:38px; }
+  header h1 { margin:0; font-size:20px; letter-spacing:.2px; }
+  header p { margin:2px 0 0; color:#b9c8dc; font-size:12.5px; }
+  header .badge { margin-left:auto; background:rgba(255,255,255,.12); border:1px solid rgba(255,255,255,.2);
+                  padding:6px 12px; border-radius:999px; font-size:12px; color:#dbe6f4; }
+  .layout { display:grid; grid-template-columns:300px 1fr; gap:18px; max-width:1320px; margin:20px auto; padding:0 18px; }
+  @media (max-width:900px) { .layout { grid-template-columns:1fr; } }
+  .layout > * { min-width:0; }   /* wide charts scroll inside their box instead of stretching the page */
+  .card { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:18px; box-shadow:var(--shadow); margin-bottom:18px; }
+  .side { position:sticky; top:16px; align-self:start; }
+  h2 { font-size:15px; margin:0 0 12px; } h3 { font-size:13.5px; margin:18px 0 8px; color:#334155; }
+  label.small { font-size:12px; color:var(--muted); display:block; margin-bottom:4px; }
+  input, select { padding:9px 11px; border:1px solid #cfd7e2; border-radius:9px; font-size:14px; background:#fff; color:var(--ink); }
+  input:focus, select:focus { outline:2px solid #bfd3fb; border-color:var(--blue); }
   .row { display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
-  input, select { padding:8px 10px; border:1px solid var(--line); border-radius:7px; font-size:14px; }
-  input[type=text] { width:120px; }
-  button { padding:8px 14px; border:0; border-radius:7px; background:var(--blue); color:#fff; font-size:14px; cursor:pointer; }
-  button.ghost { background:var(--soft); color:var(--blue); }
-  button:disabled { opacity:.55; cursor:wait; }
-  .chip { padding:5px 10px; border-radius:999px; background:var(--soft); color:var(--blue); font-size:13px; cursor:pointer; border:0; }
-  .msg { padding:10px 12px; border-radius:7px; margin-top:10px; font-size:14px; display:none; }
-  .msg.error { display:block; background:#fdecec; color:var(--red); border:1px solid #f5c2c2; }
-  .msg.info { display:block; background:#eef6ee; color:var(--green); border:1px solid #c9e6c9; }
-  .msg.wait { display:block; background:var(--soft); color:var(--blue); border:1px solid #cfdcf3; }
-  .stats { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:10px; margin-top:12px; }
-  .stat { background:var(--soft); border-radius:8px; padding:10px; }
-  .stat b { display:block; font-size:20px; } .stat span { font-size:12px; color:var(--muted); }
-  .tabs { display:flex; gap:4px; border-bottom:1px solid var(--line); margin-bottom:14px; flex-wrap:wrap; }
-  .tab { background:none; color:var(--muted); border-radius:7px 7px 0 0; padding:9px 14px; }
-  .tab.on { background:var(--card); color:var(--ink); border:1px solid var(--line); border-bottom-color:var(--card); margin-bottom:-1px; font-weight:600; }
+  button { padding:9px 16px; border:0; border-radius:9px; background:var(--blue); color:#fff; font-size:14px; font-weight:600;
+           cursor:pointer; display:inline-flex; align-items:center; gap:8px; transition:filter .15s, transform .05s; }
+  button:hover { filter:brightness(1.08); } button:active { transform:translateY(1px); }
+  button:disabled { opacity:.6; cursor:progress; }
+  .picks { display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-top:10px; }
+  .pick { background:#f1f5fb; color:#1e3a8a; border:1px solid #dbe5f5; font-weight:500; font-size:12.5px; justify-content:space-between; padding:7px 10px; }
+  .pick small { color:var(--muted); font-weight:400; }
+  .spin { width:14px; height:14px; border:2px solid rgba(255,255,255,.45); border-top-color:#fff; border-radius:50%; animation:r .8s linear infinite; }
+  .spin.dark { border-color:#c7d2fe; border-top-color:var(--blue); }
+  @keyframes r { to { transform:rotate(360deg); } }
+  .msg { padding:10px 12px; border-radius:9px; margin-top:12px; font-size:13.5px; display:flex; gap:8px; align-items:flex-start; }
+  .msg.error { background:#fef2f2; color:#991b1b; border:1px solid #fecaca; }
+  .msg.info { background:#f0fdf4; color:#166534; border:1px solid #bbf7d0; }
+  .msg.wait { background:#eff6ff; color:#1e40af; border:1px solid #bfdbfe; }
+  .case-id { font-size:28px; font-weight:700; letter-spacing:.5px; }
+  .tier { display:inline-block; padding:2px 9px; border-radius:999px; font-size:12px; font-weight:600; margin-left:6px; vertical-align:middle; }
+  .tier.S { background:#dcfce7; color:#166534; } .tier.M { background:#dbeafe; color:#1e40af; }
+  .tier.L { background:#fef3c7; color:#92400e; } .tier.X { background:#fee2e2; color:#991b1b; }
+  .facts { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:12px; }
+  .fact { background:#f7f9fc; border-radius:9px; padding:8px 10px; } .fact b { display:block; font-size:16px; }
+  .fact span { font-size:11.5px; color:var(--muted); }
+  .checks { display:flex; gap:6px; margin-top:12px; flex-wrap:wrap; }
+  .chk { font-size:12px; padding:4px 9px; border-radius:999px; background:#dcfce7; color:#166534; font-weight:600; }
+  .chk.no { background:#fee2e2; color:#991b1b; }
+  .tabs { display:flex; gap:6px; background:#f1f5f9; padding:5px; border-radius:12px; margin-bottom:16px; flex-wrap:wrap; }
+  .tab { background:transparent; color:#475569; font-weight:600; padding:9px 14px; border-radius:9px; }
+  .tab .dot { width:9px; height:9px; border-radius:50%; display:inline-block; }
+  .tab.on { background:#fff; color:var(--ink); box-shadow:var(--shadow); }
   .pane { display:none; } .pane.on { display:block; }
-  table { border-collapse:collapse; width:100%; font-size:13px; margin-top:10px; }
-  th, td { border-bottom:1px solid var(--line); padding:6px 8px; text-align:left; } th { background:#f7f9fc; }
-  .ok { color:var(--green); font-weight:600; } .bad { color:var(--red); font-weight:600; }
-  .route { display:flex; flex-wrap:wrap; gap:6px; align-items:center; margin:8px 0; }
-  .node { padding:4px 8px; border-radius:6px; font-size:12px; border:1px solid var(--line); background:#fff; }
-  .node.D { background:#0f2a4a; color:#fff; } .node.H { background:#fde2e2; } .node.S { background:#e2f0fd; }
-  .muted { color:var(--muted); font-size:13px; } h2 { font-size:16px; margin:0 0 6px; } h3 { font-size:14px; margin:14px 0 4px; }
-  svg text { font-family:"Segoe UI", sans-serif; font-size:11px; fill:#333; }
-  .legend span { display:inline-block; width:12px; height:12px; border-radius:2px; vertical-align:middle; margin:0 4px 0 12px; }
+  .pane-head { display:flex; justify-content:space-between; align-items:flex-end; gap:12px; flex-wrap:wrap; margin-bottom:12px; }
+  .pane-head p { margin:4px 0 0; color:var(--muted); font-size:13px; max-width:640px; }
+  .stats { display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:10px; margin-top:14px; }
+  .stat { border:1px solid var(--line); border-left:4px solid var(--accent, var(--blue)); border-radius:10px; padding:10px 12px; background:#fff; }
+  .stat b { display:block; font-size:22px; } .stat span { font-size:12px; color:var(--muted); }
+  .good { color:var(--green); } .bad { color:var(--red); }
+  table { border-collapse:collapse; width:100%; font-size:13px; }
+  th, td { border-bottom:1px solid var(--line); padding:7px 9px; text-align:left; } th { background:#f8fafc; color:#334155; font-weight:600; }
+  details { margin-top:14px; } summary { cursor:pointer; color:var(--blue); font-weight:600; font-size:13.5px; }
+  .chart { overflow-x:auto; border:1px solid var(--line); border-radius:10px; padding:8px; background:#fcfdff; }
+  svg text { font-family:"Segoe UI", sans-serif; font-size:11px; fill:#334155; }
+  .legend { display:flex; gap:14px; flex-wrap:wrap; font-size:12.5px; color:#475569; margin:8px 0; }
+  .legend i { display:inline-block; width:12px; height:12px; border-radius:3px; margin-right:5px; vertical-align:-1px; }
+  .days { display:grid; grid-template-columns:repeat(7,1fr); gap:8px; margin-top:14px; }
+  @media (max-width:1100px) { .days { grid-template-columns:repeat(4,1fr); } }
+  .day { border:1px solid var(--line); border-radius:10px; padding:10px; background:#fff; border-top:4px solid var(--green); font-size:12.5px; }
+  .day.skip { border-top-color:var(--red); background:#fffafa; }
+  .day b { font-size:13px; display:block; } .day .st { font-weight:700; margin:4px 0; }
+  .empty { text-align:center; padding:40px 20px; color:var(--muted); }
+  .empty .big { font-size:17px; color:var(--ink); font-weight:600; margin-bottom:6px; }
 </style>
 </head>
 <body>
-<header><h1>LIFELINE Relief Command</h1><span>Group 21, AI-B &middot; master_release_v1 &middot; algorithms written by the group</span></header>
-<main>
-  <div class="card">
-    <h2>1. Choose a case</h2>
-    <div class="row">
-      <input id="caseId" type="text" list="caseList" value="21-48" aria-label="case id">
-      <datalist id="caseList"></datalist>
-      <button id="loadBtn" onclick="loadCase()">Load case</button>
-      <span class="muted">Quick picks:</span><span id="quick" class="row"></span>
-    </div>
-    <div id="caseMsg" class="msg"></div>
-    <div id="summary"></div>
-  </div>
+<header>
+  <svg class="logo" viewBox="0 0 40 40"><circle cx="20" cy="20" r="17" fill="none" stroke="#fff" stroke-width="5"/>
+    <circle cx="20" cy="20" r="17" fill="none" stroke="#ef4444" stroke-width="5" stroke-dasharray="13.35 13.35"/><circle cx="20" cy="20" r="8" fill="#13315c"/></svg>
+  <div><h1>LIFELINE Relief Command</h1><p>Decision engine of Group 21 (AI-B): every algorithm written by the group</p></div>
+  <span class="badge">master_release_v1 &middot; 3,622 cases</span>
+</header>
 
-  <div class="card" id="work" style="display:none">
-    <div class="tabs">
-      <button class="tab on" data-p="A">A &middot; Truck load</button>
-      <button class="tab" data-p="B">B &middot; Route</button>
-      <button class="tab" data-p="C">C &middot; Rescue windows</button>
-      <button class="tab" data-p="D">D &middot; Alarm queue</button>
-      <button class="tab" data-p="E">Seven-day campaign</button>
+<div class="layout">
+  <aside class="side">
+    <div class="card">
+      <h2>Choose a case</h2>
+      <label class="small" for="caseId">Case id from the master dataset</label>
+      <div class="row"><input id="caseId" list="caseList" value="21-48" style="width:110px"><datalist id="caseList"></datalist>
+        <button id="loadBtn" onclick="loadCase()">Load</button></div>
+      <div class="picks" id="quick"></div>
+      <div id="caseMsg"></div>
     </div>
+    <div class="card" id="summary" style="display:none"></div>
+  </aside>
 
-    <div class="pane on" id="pA">
-      <div class="row">Truck capacity (kg): <input id="cap" type="number" min="0" style="width:110px">
-        <button onclick="run('A')">Load the truck</button>
-        <span class="muted">DP knapsack (exact) against the value-per-kg greedy</span></div>
-      <div id="outA"></div>
+  <section>
+    <div class="card" id="welcome">
+      <div class="empty"><div class="big">Load a case to start</div>
+        Pick one of the quick cases on the left, or type any case id (for example 21-48, our trap case where the
+        shortest-looking route is ten times dearer). Then run each module on its own, or the whole seven-day campaign.</div>
     </div>
-    <div class="pane" id="pB">
-      <div class="row">Destination: <select id="target"></select>
-        Closed roads: <select id="closed"></select>
-        <button onclick="run('B')">Plan the route</button></div>
-      <div id="outB"></div>
+    <div class="card" id="work" style="display:none">
+      <div class="tabs">
+        <button class="tab on" data-p="A"><span class="dot" style="background:var(--A)"></span>A &middot; Truck load</button>
+        <button class="tab" data-p="B"><span class="dot" style="background:var(--B)"></span>B &middot; Route</button>
+        <button class="tab" data-p="C"><span class="dot" style="background:var(--C)"></span>C &middot; Rescue windows</button>
+        <button class="tab" data-p="D"><span class="dot" style="background:var(--D)"></span>D &middot; Alarm queue</button>
+        <button class="tab" data-p="E"><span class="dot" style="background:var(--E)"></span>Seven-day campaign</button>
+      </div>
+
+      <div class="pane on" id="pA">
+        <div class="pane-head"><div><h2>Module A: what to load on the truck</h2>
+          <p>Exact DP knapsack against the greedy that takes the best value per kg first. Change the capacity to see how the load changes.</p></div>
+          <div class="row"><label class="small">Capacity (kg)</label><input id="cap" type="number" min="0" style="width:110px">
+            <button style="background:var(--A)" onclick="run('A', this)">Load the truck</button></div></div>
+        <div id="outA"></div>
+      </div>
+      <div class="pane" id="pB">
+        <div class="pane-head"><div><h2>Module B: which route to drive</h2>
+          <p>Dijkstra finds the cheapest route (minutes plus the penalty of each place entered); the baseline drives the route with the fewest roads.</p></div>
+          <div class="row"><select id="target"></select><select id="closed"></select>
+            <button style="background:var(--B)" onclick="run('B', this)">Plan the route</button></div></div>
+        <div id="outB"></div>
+      </div>
+      <div class="pane" id="pC">
+        <div class="pane-head"><div><h2>Module C: which rescue windows to staff</h2>
+          <p>Earliest finish gives the most windows; the weighted interval DP gives the most value. The baseline keeps the most valuable window first.</p></div>
+          <div class="row"><select id="day"><option value="0">All windows</option>
+            <option value="1">Day 1</option><option value="2">Day 2</option><option value="3">Day 3</option><option value="4">Day 4</option>
+            <option value="5">Day 5</option><option value="6">Day 6</option><option value="7">Day 7</option></select>
+            <button style="background:var(--C)" onclick="run('C', this)">Choose windows</button></div></div>
+        <div id="outC"></div>
+      </div>
+      <div class="pane" id="pD">
+        <div class="pane-head"><div><h2>Module D: which alarm to answer first</h2>
+          <p>One alarm per tick, always the most urgent one waiting (binary heap). The sorted-list baseline gives the same order, more slowly.</p></div>
+          <button style="background:var(--D)" onclick="run('D', this)">Release the alarms</button></div>
+        <div id="outD"></div>
+      </div>
+      <div class="pane" id="pE">
+        <div class="pane-head"><div><h2>Seven-day campaign</h2>
+          <p>Every day the calendar changes the world; then the route, the load, the windows and the alarms are decided and every constraint is checked. Baselines run on the same days.</p></div>
+          <button style="background:var(--E)" onclick="run('E', this)">Run the seven days</button></div>
+        <div id="outE"></div>
+      </div>
     </div>
-    <div class="pane" id="pC">
-      <div class="row">Day: <select id="day"><option value="0">all windows</option>
-        <option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option></select>
-        <button onclick="run('C')">Choose windows</button>
-        <span class="muted">On day d, windows whose id + d is divisible by 5 are unavailable</span></div>
-      <div id="outC"></div>
-    </div>
-    <div class="pane" id="pD">
-      <div class="row"><button onclick="run('D')">Release the alarms</button>
-        <span class="muted">One alarm per tick, most urgent first (binary heap)</span></div>
-      <div id="outD"></div>
-    </div>
-    <div class="pane" id="pE">
-      <div class="row"><button onclick="run('E')">Run the seven days</button>
-        <span class="muted">Each day: route (B), load (A), windows (C), alarms (D), with every constraint checked</span></div>
-      <div id="outE"></div>
-    </div>
-  </div>
-</main>
+  </section>
+</div>
+
 <script>
 let current = null;
 const $ = id => document.getElementById(id);
 const fmt = n => (n === null || n === undefined) ? "-" : Number(n).toLocaleString();
-const SCEN = {1:"Delta Flood",2:"Mountain Earthquake",3:"Coastal Cyclone",4:"Urban Flash Flood",5:"Landslide Corridor",6:"Outbreak Camp"};
+const CAT_COLORS = {Food:"#f59e0b", Water:"#3b82f6", Medicine:"#ef4444", Tool:"#8b5cf6", Rare:"#10b981"};
+const TYPE_COLORS = {D:"#0b2545", H:"#ef4444", S:"#3b82f6", J:"#94a3b8"};
+const TIER_NAME = {S:"small", M:"medium", L:"large", X:"trap"};
 
-function show(el, kind, text) { el.className = "msg " + kind; el.textContent = text; }
+function message(el, kind, text, spinning) {
+  el.innerHTML = `<div class="msg ${kind}">${spinning ? '<span class="spin dark"></span>' : ""}<span>${text}</span></div>`;
+}
 async function api(path) {
   const r = await fetch(path);
   const body = await r.json();
   if (!r.ok) throw new Error(body.error || "Request failed.");
   return body;
 }
+function stat(value, label, accent, cls) {
+  return `<div class="stat" style="--accent:${accent}"><b class="${cls || ""}">${value}</b><span>${label}</span></div>`;
+}
 
 async function init() {
   try {
     const s = await api("/api/suggestions");
-    s.default.forEach(id => { const b = document.createElement("button"); b.className = "chip"; b.textContent = id;
-      b.onclick = () => { $("caseId").value = id; loadCase(); }; $("quick").appendChild(b); });
+    const labels = ["Tier S sample", "Tier M sample", "Tier L sample", "Trap case", "Our trap 48"];
+    s.default.forEach((id, i) => {
+      const b = document.createElement("button"); b.className = "pick";
+      b.innerHTML = `${id} <small>${labels[i] || ""}</small>`;
+      b.onclick = () => { $("caseId").value = id; loadCase(); }; $("quick").appendChild(b);
+    });
     s.default.concat(s.ours).forEach(id => { const o = document.createElement("option"); o.value = id; $("caseList").appendChild(o); });
-  } catch (e) { show($("caseMsg"), "error", "Could not reach the engine: " + e.message); }
+  } catch (e) { message($("caseMsg"), "error", "Could not reach the engine: " + e.message); }
 }
 
 async function loadCase() {
-  const id = $("caseId").value.trim(), btn = $("loadBtn"), msg = $("caseMsg");
-  btn.disabled = true; show(msg, "wait", "Loading case " + id + " from the master dataset (this takes a few seconds the first time)...");
+  const id = $("caseId").value.trim(), btn = $("loadBtn");
+  btn.disabled = true; btn.innerHTML = '<span class="spin"></span>Loading';
+  message($("caseMsg"), "wait", `Reading case ${id} from the master dataset. The first load of a case takes a few seconds.`, true);
   try {
     const c = await api("/api/case?id=" + encodeURIComponent(id));
     current = c;
-    const bad = Object.entries(c.validation).filter(([m, p]) => p.length);
-    show(msg, bad.length ? "error" : "info", bad.length ? "Loaded, but some inputs are invalid: " + bad.map(([m, p]) => m + ": " + p.join("; ")).join(" | ")
-                                                    : "Case " + c.id + " loaded; every module input passed validation.");
-    $("summary").innerHTML = `<div class="stats">
-      <div class="stat"><b>${c.id}</b><span>tier ${c.tier} &middot; ${SCEN[c.scenario]}</span></div>
-      <div class="stat"><b>${fmt(c.counts.crates)}</b><span>crates, capacity ${fmt(c.capacity)} kg</span></div>
-      <div class="stat"><b>${fmt(c.counts.locations)}</b><span>locations, ${fmt(c.counts.roads)} roads, ${c.waves} waves</span></div>
-      <div class="stat"><b>${fmt(c.counts.windows)}</b><span>rescue windows</span></div>
-      <div class="stat"><b>${fmt(c.counts.incidents)}</b><span>alarms</span></div></div>`;
+    const bad = Object.entries(c.validation).filter(([, p]) => p.length);
+    message($("caseMsg"), bad.length ? "error" : "info", bad.length ? "Some inputs are invalid: " + bad.map(([m, p]) => m + ": " + p.join("; ")).join(" | ")
+                                                                   : `Case ${c.id} is ready.`);
+    $("summary").style.display = "block";
+    $("summary").innerHTML = `<div><span class="case-id">${c.id}</span><span class="tier ${c.tier}">tier ${c.tier} &middot; ${TIER_NAME[c.tier]}</span></div>
+      <div style="color:var(--muted);font-size:13px;margin-top:2px">Case study ${c.scenario}: ${c.scenario_name}</div>
+      <div class="facts">
+        <div class="fact"><b>${fmt(c.counts.crates)}</b><span>crates</span></div>
+        <div class="fact"><b>${fmt(c.capacity)} kg</b><span>truck capacity</span></div>
+        <div class="fact"><b>${fmt(c.counts.locations)}</b><span>locations</span></div>
+        <div class="fact"><b>${fmt(c.counts.roads)}</b><span>roads, ${c.waves} closure waves</span></div>
+        <div class="fact"><b>${fmt(c.counts.windows)}</b><span>rescue windows</span></div>
+        <div class="fact"><b>${fmt(c.counts.incidents)}</b><span>alarms</span></div></div>
+      <div class="checks">${Object.entries(c.validation).map(([m, p]) => `<span class="chk ${p.length ? "no" : ""}">${m} input ${p.length ? "invalid" : "valid"}</span>`).join("")}</div>`;
     $("cap").value = c.capacity;
-    $("target").innerHTML = c.targets.map((t, i) => `<option value="${t}">target_${i}: location ${t}</option>`).join("")
-                          + `<option value="other">another location...</option>`;
-    let opts = `<option value="none">none (Day 1)</option>`;
-    for (let i = 0; i < c.waves; i++) opts += `<option value="wave${i}">wave ${i}</option>`;
-    $("closed").innerHTML = opts + `<option value="all">all waves (flood, Days 6-7)</option>`;
-    $("work").style.display = "block";
-    ["A","B","C","D","E"].forEach(p => $("out" + p).innerHTML = "");
+    $("target").innerHTML = c.targets.map((t, i) => `<option value="${t}">To target_${i} (location ${t})</option>`).join("")
+                          + `<option value="other">To another location...</option>`;
+    let opts = `<option value="none">No roads closed (Day 1)</option>`;
+    for (let i = 0; i < c.waves; i++) opts += `<option value="wave${i}">Wave ${i} closed</option>`;
+    $("closed").innerHTML = opts + `<option value="all">All waves closed (flood)</option>`;
+    $("welcome").style.display = "none"; $("work").style.display = "block";
+    ["A","B","C","D","E"].forEach(p => $("out" + p).innerHTML = `<div class="empty">Press the button above to run this module on case ${c.id}.</div>`);
   } catch (e) {
-    show(msg, "error", e.message);
-    current = null; $("work").style.display = "none"; $("summary").innerHTML = "";
+    message($("caseMsg"), "error", e.message);
+    current = null; $("work").style.display = "none"; $("summary").style.display = "none"; $("welcome").style.display = "block";
   }
-  btn.disabled = false;
+  btn.disabled = false; btn.textContent = "Load";
 }
 
 document.querySelectorAll(".tab").forEach(t => t.onclick = () => {
@@ -155,121 +233,206 @@ document.querySelectorAll(".tab").forEach(t => t.onclick = () => {
   document.querySelectorAll(".pane").forEach(p => p.classList.toggle("on", p.id === "p" + t.dataset.p));
 });
 
-async function run(p) {
-  const out = $("out" + p), btn = document.querySelector("#p" + p + " button");
-  btn.disabled = true; out.innerHTML = `<div class="msg wait">Running...</div>`;
+async function run(p, btn) {
+  btn = btn || document.querySelector("#p" + p + " button");
+  const out = $("out" + p), label = btn.textContent;
+  btn.disabled = true; btn.innerHTML = '<span class="spin"></span>Running';
+  message(out, "wait", "The engine is working on it...", true);
   try {
     const id = encodeURIComponent(current.id);
     if (p === "A") out.innerHTML = viewA(await api(`/api/inventory?id=${id}&capacity=${encodeURIComponent($("cap").value)}`));
     if (p === "B") {
       let t = $("target").value;
-      if (t === "other") { t = prompt("Location id (0 to " + (current.counts.locations - 1) + "):", "1"); if (t === null) throw new Error("No location chosen."); }
+      if (t === "other") { t = prompt("Location id (0 to " + (current.counts.locations - 1) + "):", "1"); if (t === null) throw new Error("No location was chosen."); }
       out.innerHTML = viewB(await api(`/api/route?id=${id}&target=${encodeURIComponent(t)}&closed=${$("closed").value}`));
     }
     if (p === "C") out.innerHTML = viewC(await api(`/api/windows?id=${id}&day=${$("day").value}`));
     if (p === "D") out.innerHTML = viewD(await api(`/api/alarms?id=${id}`));
     if (p === "E") out.innerHTML = viewE(await api(`/api/campaign?id=${id}`));
-  } catch (e) { out.innerHTML = `<div class="msg error">${e.message}</div>`; }
-  btn.disabled = false;
+  } catch (e) { message(out, "error", e.message); }
+  btn.disabled = false; btn.textContent = label;
 }
 
-function bars(items, max, unit) {   // horizontal bar chart: [label, value, colour]
-  const w = 620, h = 26 * items.length + 30;
-  let s = `<svg width="${w}" height="${h}">`;
-  items.forEach(([label, v, col], i) => {
-    const len = max ? 330 * v / max : 0, y = 8 + i * 26;
-    s += `<text x="0" y="${y + 13}">${label}</text><rect x="150" y="${y}" width="${len}" height="18" fill="${col}"/>
-          <text x="${156 + len}" y="${y + 13}">${fmt(v)} ${unit}</text>`;
-  });
-  return s + `<text x="150" y="${h - 4}" fill="#666">bar length: ${unit}</text></svg>`;
+/* ---------- A: capacity gauge split by category ---------- */
+function gauge(title, used, value, byCat, key, capacity) {
+  const W = 760, H = 34;
+  let x = 0, s = `<svg width="${W + 150}" height="${H + 22}"><text x="0" y="22" style="font-weight:600">${title}</text>`;
+  for (const [cat, c] of Object.entries(byCat)) {
+    const w = capacity ? W * c[key + "_weight"] / capacity : 0;
+    if (w > 0) s += `<rect x="${130 + x}" y="6" width="${w}" height="${H - 8}" fill="${CAT_COLORS[cat]}"><title>${cat}: ${fmt(c[key + "_weight"])} kg, value ${fmt(c[key + "_value"])}</title></rect>`;
+    x += w;
+  }
+  s += `<rect x="130" y="6" width="${W}" height="${H - 8}" fill="none" stroke="#64748b"/>
+        <text x="130" y="${H + 14}" fill="#64748b">0 kg</text><text x="${130 + W - 60}" y="${H + 14}" fill="#64748b">${fmt(capacity)} kg</text>
+        <text x="${130 + W / 2 - 80}" y="${H + 14}" fill="#64748b">${fmt(used)} kg used, value ${fmt(value)}</text></svg>`;
+  return s;
 }
-
 function viewA(r) {
-  const gap = r.dp.value - r.greedy.value;
+  const pct = r.dp.value ? 100 * r.greedy.value / r.dp.value : 100;
   return `<div class="stats">
-    <div class="stat"><b>${fmt(r.dp.value)}</b><span>best value (DP), ${r.dp.count} crates, ${r.dp.ms} ms</span></div>
-    <div class="stat"><b>${fmt(r.greedy.value)}</b><span>greedy value, ${r.greedy.count} crates, ${r.greedy.ms} ms</span></div>
-    <div class="stat"><b>${r.dp.value ? (100 * r.greedy.value / r.dp.value).toFixed(2) : "100"}%</b><span>greedy reaches of the best${gap ? ", loses " + fmt(gap) : ""}</span></div></div>
-    <h3>Value and weight used</h3>
-    ${bars([["DP value", r.dp.value, "#15803d"], ["Greedy value", r.greedy.value, "#c2410c"]], Math.max(r.dp.value, r.greedy.value), "value")}
-    ${bars([["DP weight", r.dp.weight, "#15803d"], ["Greedy weight", r.greedy.weight, "#c2410c"], ["Capacity", r.capacity, "#94a3b8"]], r.capacity || 1, "kg")}
-    <h3>First ${r.rows.length} of ${fmt(r.crates)} crates</h3>
-    <table><tr><th>Crate</th><th>Category</th><th>Weight (kg)</th><th>Value</th><th>Value per kg</th><th>DP loads it</th><th>Greedy loads it</th></tr>
-    ${r.rows.map(c => `<tr><td>${c.id}</td><td>${["Food","Water","Medicine","Tool","Rare"][c.cat]}</td><td>${c.weight}</td><td>${c.value}</td>
-      <td>${(c.value / c.weight).toFixed(2)}</td><td>${c.dp ? "<span class=ok>yes</span>" : ""}</td><td>${c.greedy ? "<span class=ok>yes</span>" : ""}</td></tr>`).join("")}</table>`;
+      ${stat(fmt(r.dp.value), `best value (DP): ${r.dp.count} crates, ${r.dp.ms} ms`, "var(--A)")}
+      ${stat(fmt(r.greedy.value), `greedy value: ${r.greedy.count} crates, ${r.greedy.ms} ms`, "#94a3b8")}
+      ${stat(pct.toFixed(2) + "%", pct < 100 ? `the greedy loses ${fmt(r.dp.value - r.greedy.value)} of value` : "the greedy is optimal here", pct < 99 ? "var(--red)" : "var(--A)", pct < 99 ? "bad" : "")}
+      ${stat(fmt(r.crates), "crates available", "#cbd5e1")}</div>
+    <h3>How the truck is filled (each colour is a crate category)</h3>
+    <div class="legend">${Object.keys(CAT_COLORS).map(c => `<span><i style="background:${CAT_COLORS[c]}"></i>${c}</span>`).join("")}</div>
+    <div class="chart">${gauge("DP (exact)", r.dp.weight, r.dp.value, r.by_category, "dp", r.capacity)}
+      ${gauge("Greedy (baseline)", r.greedy.weight, r.greedy.value, r.by_category, "greedy", r.capacity)}</div>
+    <h3>Load by category</h3>
+    <table><tr><th>Category</th><th>Crates in the case</th><th>DP: weight / value</th><th>Greedy: weight / value</th></tr>
+      ${Object.entries(r.by_category).map(([c, v]) => `<tr><td><i style="display:inline-block;width:10px;height:10px;border-radius:2px;background:${CAT_COLORS[c]};margin-right:6px"></i>${c}</td>
+        <td>${v.all}</td><td>${fmt(v.dp_weight)} kg / ${fmt(v.dp_value)}</td><td>${fmt(v.greedy_weight)} kg / ${fmt(v.greedy_value)}</td></tr>`).join("")}</table>
+    <details><summary>Show the first ${r.rows.length} crates</summary>
+      <table><tr><th>Crate</th><th>Category</th><th>Weight (kg)</th><th>Value</th><th>Value per kg</th><th>DP</th><th>Greedy</th></tr>
+      ${r.rows.map(c => `<tr><td>${c.id}</td><td>${["Food","Water","Medicine","Tool","Rare"][c.cat]}</td><td>${c.weight}</td><td>${c.value}</td>
+        <td>${(c.value / c.weight).toFixed(2)}</td><td>${c.dp ? '<span class="good">loaded</span>' : ""}</td><td>${c.greedy ? '<span class="good">loaded</span>' : ""}</td></tr>`).join("")}</table></details>`;
 }
 
-function chain(route) {
-  return `<div class="route">${route.map(([v, k], i) => (i ? "&rarr;" : "") + `<span class="node ${k}">${v} ${k}</span>`).join(" ")}</div>`;
+/* ---------- B: route diagram with the cost of every step ---------- */
+function lane(title, color, route, steps, y, gap) {
+  let s = `<text x="0" y="${y + 4}" style="font-weight:600">${title}</text>`;
+  const x0 = 150;
+  route.forEach(([v, k], i) => {
+    const x = x0 + i * gap;
+    if (i > 0) {
+      const xp = x0 + (i - 1) * gap;
+      s += `<line x1="${xp + 15}" y1="${y}" x2="${x - 15}" y2="${y}" stroke="${color}" stroke-width="3"/>
+            <text x="${(xp + x) / 2}" y="${y - 9}" text-anchor="middle" style="font-weight:600" fill="${color}">${steps[i - 1]}</text>`;
+    }
+    s += `<circle cx="${x}" cy="${y}" r="14" fill="${TYPE_COLORS[k]}" stroke="#fff" stroke-width="2"><title>location ${v} (${k})</title></circle>
+          <text x="${x}" y="${y + 4}" text-anchor="middle" fill="#fff" style="font-size:10px;font-weight:700">${k}</text>
+          <text x="${x}" y="${y + 30}" text-anchor="middle" fill="#475569">${v}</text>`;
+  });
+  return s;
 }
 function viewB(r) {
-  if (!r.cheapest) return `<div class="msg error">No route: location ${r.target} cannot be reached from the HQ with ${r.closed} (${r.closed_count} roads closed). Only ${fmt(r.reachable)} of ${fmt(r.locations)} locations are reachable, so the trip is skipped.</div>`;
-  const extra = r.fewest.cost - r.cheapest.cost;
+  if (!r.cheapest) return `<div class="msg error"><span><b>No route.</b> Location ${r.target} cannot be reached from the HQ with ${r.closed}
+      (${fmt(r.closed_count)} roads closed): only ${fmt(r.reachable)} of ${fmt(r.locations)} locations are reachable, so the trip is skipped
+      and the truck is not loaded.</span></div>`;
+  const a = r.cheapest, b = r.fewest, n = Math.max(a.route.length, b.route.length);
+  const avail = Math.max(600, $("outB").clientWidth - 40);   // fit the box when the route is short enough
+  const gap = Math.max(48, Math.min(86, (avail - 200) / Math.max(1, n - 1)));
+  const W = 170 + gap * (n - 1) + 40;
+  const svg = `<svg width="${W}" height="190">${lane("Cheapest (Dijkstra)", "#2563eb", a.route, a.steps, 50, gap)}
+      <text x="0" y="68" fill="#2563eb" style="font-size:12px">total ${fmt(a.cost)}</text>
+      ${lane("Fewest roads (BFS)", "#dc2626", b.route, b.steps, 135, gap)}
+      <text x="0" y="153" fill="#dc2626" style="font-size:12px">total ${fmt(b.cost)}</text></svg>`;
+  const ratio = b.cost / Math.max(1, a.cost);
   return `<div class="stats">
-    <div class="stat"><b>${fmt(r.cheapest.cost)}</b><span>cheapest cost (Dijkstra), ${r.cheapest.route.length - 1} roads</span></div>
-    <div class="stat"><b>${fmt(r.fewest.cost)}</b><span>fewest-roads route cost, ${r.fewest.roads} roads</span></div>
-    <div class="stat"><b>${(r.fewest.cost / Math.max(1, r.cheapest.cost)).toFixed(2)}x</b><span>baseline cost against cheapest</span></div>
-    <div class="stat"><b>${fmt(r.reachable)}</b><span>of ${fmt(r.locations)} locations reachable (${r.closed})</span></div></div>
-    <h3>Cheapest route (cost = minutes + penalty of each location entered)</h3>${chain(r.cheapest.route)}
-    <h3>Fewest-roads route${extra > 0 ? ` <span class="bad">(costs ${fmt(extra)} more)</span>` : " (same cost)"}</h3>${chain(r.fewest.route)}
-    <p class="muted">D = HQ, H = hospital, S = shelter, J = junction. Planned in ${r.ms} ms.</p>`;
+      ${stat(fmt(a.cost), `cheapest cost, ${a.route.length - 1} roads (${r.ms} ms)`, "var(--B)")}
+      ${stat(fmt(b.cost), `fewest-roads cost, ${b.roads} roads`, "var(--red)")}
+      ${stat(ratio.toFixed(2) + "x", ratio > 1.001 ? "the fewest-roads route costs more" : "both routes cost the same", ratio > 1.5 ? "var(--red)" : "#94a3b8", ratio > 1.5 ? "bad" : "")}
+      ${stat(fmt(r.reachable) + " / " + fmt(r.locations), `locations reachable (${r.closed})`, "#cbd5e1")}</div>
+    <h3>The two routes from the HQ (numbers on the roads are the cost of each step)</h3>
+    <div class="legend">${Object.entries({D:"HQ (depot)", H:"hospital", S:"shelter", J:"junction"}).map(([k, t]) => `<span><i style="background:${TYPE_COLORS[k]}"></i>${k} = ${t}</span>`).join("")}</div>
+    <div class="chart">${svg}</div>`;
 }
 
+/* ---------- C: timeline of windows with hour ticks ---------- */
 function viewC(r) {
-  const ws = r.shown; if (!ws.length) return `<div class="msg info">No windows are available on this day.</div>`;
-  const t0 = Math.min(...ws.map(w => w.start)), t1 = Math.max(...ws.map(w => w.finish));
-  const lanes = []; ws.forEach(w => { let l = lanes.findIndex(end => end <= w.start); if (l < 0) { l = lanes.length; lanes.push(0); } lanes[l] = w.finish; w.lane = l; });
-  const W = 1060, H = 14 * lanes.length + 50, x = t => 10 + (W - 20) * (t - t0) / Math.max(1, t1 - t0);
+  const ws = r.shown;
+  if (!ws.length) return `<div class="msg info"><span>No windows are available on this day.</span></div>`;
+  const t0 = Math.floor(Math.min(...ws.map(w => w.start)) / 60) * 60, t1 = Math.ceil(Math.max(...ws.map(w => w.finish)) / 60) * 60;
+  const lanes = []; ws.forEach(w => { let l = lanes.findIndex(e => e <= w.start); if (l < 0) { l = lanes.length; lanes.push(0); } lanes[l] = w.finish; w.lane = l; });
+  const W = 940, H = 16 * lanes.length + 50, x = t => 40 + (W - 60) * (t - t0) / Math.max(1, t1 - t0);
   let s = `<svg width="${W}" height="${H}">`;
-  ws.forEach(w => s += `<rect x="${x(w.start)}" y="${8 + 14 * w.lane}" width="${Math.max(2, x(w.finish) - x(w.start))}" height="11" rx="2"
-     fill="${w.dp ? "#15803d" : "#cbd5e1"}" stroke="${w.baseline ? "#c2410c" : "none"}" stroke-width="2"><title>window ${w.id}: ${w.start}-${w.finish} min, value ${w.value}</title></rect>`);
-  s += `<text x="10" y="${H - 8}">${t0} min</text><text x="${W - 70}" y="${H - 8}">${t1} min</text><text x="${W / 2 - 80}" y="${H - 8}">time of day (minutes)</text></svg>`;
+  for (let t = t0; t <= t1; t += 60) s += `<line x1="${x(t)}" y1="0" x2="${x(t)}" y2="${H - 28}" stroke="#e2e8f0"/>
+      <text x="${x(t)}" y="${H - 14}" text-anchor="middle" fill="#64748b">${String(Math.floor(t / 60)).padStart(2, "0")}:00</text>`;
+  ws.forEach(w => s += `<rect x="${x(w.start)}" y="${6 + 16 * w.lane}" width="${Math.max(3, x(w.finish) - x(w.start))}" height="12" rx="3"
+      fill="${w.dp ? "#7c3aed" : "#e2e8f0"}" stroke="${w.baseline ? "#ea580c" : "none"}" stroke-width="2">
+      <title>window ${w.id}: ${w.start}-${w.finish} min, value ${w.value}${w.dp ? " (staffed by the DP)" : ""}</title></rect>`);
+  s += `<text x="${W / 2}" y="${H - 1}" text-anchor="middle" fill="#64748b">time of day (hours)</text></svg>`;
+  const pct = r.value ? 100 * r.baseline / r.value : 100;
   return `<div class="stats">
-    <div class="stat"><b>${fmt(r.most)}</b><span>most windows (earliest finish), ${r.ms.count} ms</span></div>
-    <div class="stat"><b>${fmt(r.value)}</b><span>best value (weighted DP), ${r.staffed} windows, ${r.ms.value} ms</span></div>
-    <div class="stat"><b>${fmt(r.baseline)}</b><span>value first (baseline), ${r.ms.baseline} ms</span></div>
-    <div class="stat"><b>${fmt(r.available)}</b><span>windows available</span></div></div>
-    <h3>Timeline of the first ${ws.length} windows by start time</h3>
-    <div class="legend muted"><span style="background:#15803d"></span>staffed by the DP<span style="background:#cbd5e1"></span>not staffed<span style="border:2px solid #c2410c"></span>chosen by value first</div>${s}`;
+      ${stat(fmt(r.most), `most windows (earliest finish), ${r.ms.count} ms`, "var(--C)")}
+      ${stat(fmt(r.value), `best value (DP), ${r.staffed} windows, ${r.ms.value} ms`, "var(--C)")}
+      ${stat(fmt(r.baseline), `value first (baseline): ${pct.toFixed(1)}% of the best`, pct < 90 ? "var(--red)" : "#94a3b8", pct < 90 ? "bad" : "")}
+      ${stat(fmt(r.available), "windows available", "#cbd5e1")}</div>
+    <h3>All ${r.staffed} staffed windows and the earliest others (${ws.length} shown), by start time</h3>
+    <div class="legend"><span><i style="background:#7c3aed"></i>staffed by the DP</span><span><i style="background:#e2e8f0"></i>not staffed</span>
+      <span><i style="border:2px solid #ea580c;background:#fff"></i>chosen by value first</span></div>
+    <div class="chart">${s}</div>`;
 }
 
+/* ---------- D: queue length with real axes ---------- */
+function lineChart(points, xLabel, yLabel, color) {
+  const W = 900, H = 280, L = 60, B = 40, T = 14, R = 20;
+  const maxX = Math.max(...points.map(p => p[0])) || 1, maxY = Math.max(...points.map(p => p[1])) || 1;
+  const sx = v => L + (W - L - R) * v / maxX, sy = v => H - B - (H - B - T) * v / maxY;
+  let s = `<svg width="${W}" height="${H}">`;
+  for (let i = 0; i <= 5; i++) {
+    const yv = maxY * i / 5, xv = maxX * i / 5;
+    s += `<line x1="${L}" y1="${sy(yv)}" x2="${W - R}" y2="${sy(yv)}" stroke="#e2e8f0"/><text x="${L - 6}" y="${sy(yv) + 4}" text-anchor="end">${fmt(Math.round(yv))}</text>
+          <text x="${sx(xv)}" y="${H - B + 16}" text-anchor="middle">${fmt(Math.round(xv))}</text>`;
+  }
+  const pts = points.map(p => `${sx(p[0])},${sy(p[1])}`).join(" ");
+  s += `<polygon points="${sx(0)},${sy(0)} ${pts} ${sx(points[points.length - 1][0])},${sy(0)}" fill="${color}" opacity=".12"/>
+        <polyline points="${pts}" fill="none" stroke="${color}" stroke-width="2.2"/>
+        <line x1="${L}" y1="${sy(0)}" x2="${W - R}" y2="${sy(0)}" stroke="#64748b"/><line x1="${L}" y1="${T}" x2="${L}" y2="${sy(0)}" stroke="#64748b"/>
+        <text x="${(L + W - R) / 2}" y="${H - 6}" text-anchor="middle" fill="#475569">${xLabel}</text>
+        <text transform="translate(14 ${(T + H - B) / 2}) rotate(-90)" text-anchor="middle" fill="#475569">${yLabel}</text></svg>`;
+  return s;
+}
 function viewD(r) {
-  if (!r.alarms) return `<div class="msg info">${r.message}</div>`;
-  const q = r.queue, maxT = Math.max(...q.map(p => p[0])) || 1, maxQ = Math.max(...q.map(p => p[1])) || 1, W = 760, H = 230;
-  const pts = q.map(([t, n]) => `${50 + (W - 70) * t / maxT},${H - 30 - (H - 50) * n / maxQ}`).join(" ");
-  const svg = `<svg width="${W}" height="${H}"><polyline points="${pts}" fill="none" stroke="#2563eb" stroke-width="2"/>
-    <line x1="50" y1="${H - 30}" x2="${W - 20}" y2="${H - 30}" stroke="#999"/><line x1="50" y1="20" x2="50" y2="${H - 30}" stroke="#999"/>
-    <text x="${W / 2 - 50}" y="${H - 8}">time (ticks)</text><text x="54" y="16">alarms waiting (count), max ${fmt(maxQ)}</text>
-    <text x="50" y="${H - 16}">0</text><text x="${W - 60}" y="${H - 16}">${fmt(maxT)}</text></svg>`;
+  if (!r.alarms) return `<div class="msg info"><span>${r.message}</span></div>`;
+  const speed = r.ms.list / Math.max(0.01, r.ms.heap);
   return `<div class="stats">
-    <div class="stat"><b>${fmt(r.alarms)}</b><span>alarms released, one per tick</span></div>
-    <div class="stat"><b>${r.mean_wait}</b><span>mean wait (ticks); max ${fmt(r.max_wait)}</span></div>
-    <div class="stat"><b>${r.ms.heap} ms</b><span>binary heap</span></div>
-    <div class="stat"><b>${r.ms.list} ms</b><span>sorted list (baseline), same order</span></div></div>
-    <h3>Queue length over time</h3>${svg}
-    <h3>First ${r.first.length} releases</h3>
-    <table><tr><th>Released at tick</th><th>Alarm</th><th>Priority</th><th>Arrived at tick</th><th>Waited</th></tr>
-    ${r.first.map(a => `<tr><td>${a.tick}</td><td>${a.id}</td><td>${a.priority}</td><td>${a.arrived}</td><td>${a.tick - a.arrived}</td></tr>`).join("")}</table>`;
+      ${stat(fmt(r.alarms), "alarms released, one per tick", "var(--D)")}
+      ${stat(r.mean_wait, `mean wait in ticks (longest ${fmt(r.max_wait)})`, r.mean_wait > 100 ? "var(--red)" : "var(--D)", r.mean_wait > 100 ? "bad" : "")}
+      ${stat(r.ms.heap + " ms", "binary heap", "var(--D)")}
+      ${stat(r.ms.list + " ms", `sorted list, same order (${speed.toFixed(1)}x the time)`, "#94a3b8")}</div>
+    <h3>Alarms waiting over time</h3>
+    <div class="chart">${lineChart(r.queue, "time (ticks)", "alarms waiting (count)", "#ea580c")}</div>
+    <details><summary>Show the first ${r.first.length} releases</summary>
+      <table><tr><th>Released at tick</th><th>Alarm</th><th>Priority</th><th>Arrived at tick</th><th>Waited (ticks)</th></tr>
+      ${r.first.map(a => `<tr><td>${a.tick}</td><td>${a.id}</td><td>${a.priority}</td><td>${a.arrived}</td><td>${a.tick - a.arrived}</td></tr>`).join("")}</table></details>`;
 }
 
+/* ---------- Campaign: day cards and per-day comparison ---------- */
+function pairBars(days, key, base, title, unit, color) {
+  const W = 900, H = 230, L = 60, B = 36, T = 12, gw = (W - L - 20) / 7;
+  const max = Math.max(1, ...days.map(d => Math.max(d[key] || 0, d[base] || 0)));
+  const sy = v => H - B - (H - B - T) * v / max;
+  let s = `<svg width="${W}" height="${H}">`;
+  for (let i = 0; i <= 4; i++) s += `<line x1="${L}" y1="${sy(max * i / 4)}" x2="${W - 20}" y2="${sy(max * i / 4)}" stroke="#e2e8f0"/>
+      <text x="${L - 6}" y="${sy(max * i / 4) + 4}" text-anchor="end">${fmt(Math.round(max * i / 4))}</text>`;
+  days.forEach((d, i) => {
+    const x = L + i * gw + gw * 0.15, bw = gw * 0.33;
+    if (d[key] === null) s += `<text x="${x + bw}" y="${sy(0) - 6}" text-anchor="middle" fill="#dc2626">skipped</text>`;
+    else s += `<rect x="${x}" y="${sy(d[key])}" width="${bw}" height="${sy(0) - sy(d[key])}" fill="${color}"><title>${fmt(d[key])} ${unit}</title></rect>
+               <rect x="${x + bw + 3}" y="${sy(d[base])}" width="${bw}" height="${sy(0) - sy(d[base])}" fill="#cbd5e1"><title>baseline ${fmt(d[base])} ${unit}</title></rect>`;
+    s += `<text x="${x + bw}" y="${H - B + 16}" text-anchor="middle">Day ${d.day}</text>`;
+  });
+  s += `<line x1="${L}" y1="${sy(0)}" x2="${W - 20}" y2="${sy(0)}" stroke="#64748b"/>
+        <text transform="translate(14 ${(T + H - B) / 2}) rotate(-90)" text-anchor="middle" fill="#475569">${unit}</text></svg>`;
+  return `<h3>${title}</h3><div class="chart">${s}</div>`;
+}
 function viewE(r) {
   const t = r.totals;
+  const cards = r.days.map(d => `<div class="day ${d.trip ? "" : "skip"}"><b>Day ${d.day}</b>${d.event}
+      <div class="st ${d.trip ? "good" : "bad"}">${d.trip ? "Trip made" : "Trip skipped"}</div>
+      to ${d.destination}<br>${fmt(d.closed_roads)} roads closed<br>
+      ${d.trip ? `route ${fmt(d.route_cost)}` : "unreachable"}<br>${d.checks.every(c => c[1]) ? '<span class="good">checks pass</span>' : '<span class="bad">check failed</span>'}</div>`).join("");
   const rows = r.days.map(d => `<tr><td>${d.day}</td><td>${d.event}</td><td>${d.destination}</td><td>${d.closed_roads}</td>
-    <td>${d.trip ? "<span class=ok>made</span>" : "<span class=bad>skipped</span>"}</td>
-    <td>${d.trip ? fmt(d.route_cost) + " (" + fmt(d.baseline_route_cost) + ")" : "-"}</td>
-    <td>${d.load_value === null ? "-" : fmt(d.load_value) + " (" + fmt(d.baseline_load_value) + ")"}</td>
-    <td>${fmt(d.window_value)} (${fmt(d.baseline_window_value)})</td><td>${d.mean_wait.toFixed(1)}</td>
-    <td>${d.checks.every(c => c[1]) ? "<span class=ok>all pass</span>" : "<span class=bad>" + d.checks.filter(c => !c[1]).map(c => c[0]).join("; ") + "</span>"}</td></tr>`).join("");
+      <td class="${d.trip ? "good" : "bad"}">${d.trip ? "made" : "skipped"}</td><td>${d.trip ? fmt(d.route_cost) + " (" + fmt(d.baseline_route_cost) + ")" : "-"}</td>
+      <td>${d.load_value === null ? "-" : fmt(d.load_value) + " (" + fmt(d.baseline_load_value) + ")"}</td>
+      <td>${fmt(d.window_value)} (${fmt(d.baseline_window_value)})</td><td>${d.mean_wait.toFixed(1)}</td></tr>`).join("");
   return `<div class="stats">
-    <div class="stat"><b>${t.trips} of 7</b><span>trips made</span></div>
-    <div class="stat"><b>${fmt(t.route_cost)}</b><span>route cost (fewest roads: ${fmt(t.baseline_route_cost)})</span></div>
-    <div class="stat"><b>${fmt(t.load_value)}</b><span>load value (greedy: ${fmt(t.baseline_load_value)})</span></div>
-    <div class="stat"><b>${fmt(t.window_value)}</b><span>window value (value first: ${fmt(t.baseline_window_value)})</span></div>
-    <div class="stat"><b class="${t.all_checks ? "ok" : "bad"}">${t.all_checks ? "all pass" : "FAILED"}</b><span>constraint checks, ${(r.ms / 1000).toFixed(1)} s</span></div></div>
-    <table><tr><th>Day</th><th>Event</th><th>Destination</th><th>Roads closed</th><th>Trip</th><th>Route cost (baseline)</th>
-    <th>Load value (greedy)</th><th>Window value (value first)</th><th>Mean alarm wait</th><th>Checks</th></tr>${rows}</table>
-    <p class="muted">Days 1 to 6 are round trips; Day 7 is one way and has no loading.</p>`;
+      ${stat(t.trips + " of 7", "trips made", t.trips < 4 ? "var(--red)" : "var(--E)", t.trips < 4 ? "bad" : "")}
+      ${stat(fmt(t.route_cost), `route cost (fewest roads: ${fmt(t.baseline_route_cost)})`, "var(--B)")}
+      ${stat(fmt(t.load_value), `load value (greedy: ${fmt(t.baseline_load_value)})`, "var(--A)")}
+      ${stat(fmt(t.window_value), `window value (value first: ${fmt(t.baseline_window_value)})`, "var(--C)")}
+      ${stat(t.all_checks ? "All pass" : "Failed", `constraint checks (${(r.ms / 1000).toFixed(1)} s)`, t.all_checks ? "var(--green)" : "var(--red)", t.all_checks ? "good" : "bad")}</div>
+    <div class="days">${cards}</div>
+    <div class="legend" style="margin-top:14px"><span><i style="background:var(--B)"></i>our algorithm</span><span><i style="background:#cbd5e1"></i>baseline</span></div>
+    ${pairBars(r.days, "route_cost", "baseline_route_cost", "Route cost per day (lower is better)", "route cost", "#2563eb")}
+    ${pairBars(r.days, "window_value", "baseline_window_value", "Value of the staffed windows per day (higher is better)", "window value", "#7c3aed")}
+    <details><summary>Show the day-by-day table</summary>
+      <table><tr><th>Day</th><th>Event</th><th>Destination</th><th>Roads closed</th><th>Trip</th><th>Route cost (baseline)</th>
+      <th>Load value (greedy)</th><th>Window value (value first)</th><th>Mean alarm wait</th></tr>${rows}</table></details>
+    <p style="color:var(--muted);font-size:12.5px">Days 1 to 6 are round trips from the HQ; Day 7 is one way with no loading.</p>`;
 }
+
 async function start() {      // links such as ?case=21-48&tab=E open a case and run a tab
   await init();
   const q = new URLSearchParams(location.search);
